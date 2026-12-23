@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Mock Exam — ClickCert{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='mock-start.css') }}?v=1.5.0-3">
+<div class="mock-start">
+  <header class="mock-start-heading">
+    <h1>Practice under exam conditions</h1>
+    <p class="mock-start-intro">Practice your pacing, make decisions without hints, and discover what to study next. This is a study session—not an official exam or a pass/fail prediction.</p>
+  </header>
+  {% if not bank_hash or shortfall %}
+  <section class="mock-unavailable" aria-labelledby="unavailable-title">
+    <h2 id="unavailable-title">Mock exam unavailable</h2>
+    {% if not bank_hash %}
+    <p>No question bank is available yet. An administrator needs to add a verified bank before you can start.</p>
+    {% else %}
+    <p>The current bank does not have enough questions across all exam topics to build a complete mock exam. An administrator needs to add verified questions; topics will not be substituted.</p>
+    <details><summary>Which topics need more questions?</summary>
+      <ul>{% for s, have, need in shortfall %}<li><strong>{{ SECTION_NAMES[s].split('. ', 1)[-1] }}</strong>: {{ have }} available; {{ need }} needed.</li>{% endfor %}</ul>
+    </details>
+    {% endif %}
+    <a class="mock-text-link" href="{{ url_for('practice_home') }}">Explore practice instead →</a>
+  </section>
+  {% else %}
+  <div class="mock-start-layout">
+    <div class="mock-start-brief">
+      <section class="mock-goals" aria-labelledby="goals-title">
+        <h2 id="goals-title">What to aim for</h2>
+        <ol>
+          <li><div><h3>Practice your pacing</h3><p>Work through a full set with the timer running. Aim to reach every question, then revisit any you skipped.</p></div></li>
+          <li><div><h3>Make decisions without hints</h3><p>Try answering from memory. Flag uncertain questions to review before you submit, whether you have answered them or not.</p></div></li>
+          <li><div><h3>Find your next study focus</h3><p>After submitting, review your answers, explanations, and topic breakdown. Use them to choose your next practice session.</p></div></li>
+        </ol>
+      </section>
+      <section class="mock-expect" aria-labelledby="expect-title">
+        <h2 id="expect-title">How this session works</h2>
+        <dl>
+          <div><dt>One question at a time</dt><dd>You will see one question at a time. Use Previous, Next, or the navigator. You can skip a question and come back before submitting.</dd></div>
+          <div><dt>Unseen questions first</dt><dd>Within each topic, questions are chosen randomly from those you have not displayed in practice or a mock exam. If too few unseen questions remain, previously seen questions fill the rest randomly. No question repeats within a session, and the final order is shuffled and saved.</dd></div>
+          <div><dt>View history</dt><dd>Only displayed questions with recorded views count as seen—not the hidden questions allocated to an unfinished mock exam. Older unanswered views were not tracked and may appear again; older practice answers/skips and answered mock exam items count as seen. View tracking needs JavaScript and a successful connection.</dd></div>
+          <div><dt>Answers save as you go</dt><dd>Reloading the exam page retains your saved answers and review flags; it does not reset the timer.</dd></div>
+          <div><dt>Review after you submit</dt><dd>Correct answers and explanations appear at the end—not during the timed session. Review flags are discarded when the exam ends.</dd></div>
+        </dl>
+      </section>
+      <details class="mock-start-detail" id="mock-topics">
+        <summary>What topics are included?</summary>
+        <p>The session covers both law and ethics, using the topic balance in the exam outline. These numbers show how many practice questions you will see—not how many you need to answer correctly.</p>
+        {% for prefix, label in [('1', 'Law'), ('2', 'Ethics')] %}
+        <h3>{{ label }}</h3>
+        <ul class="mock-topic-list">{% for s, n in quotas.items() %}{% if s.startswith(prefix) %}<li><span>{{ SECTION_NAMES[s].split('. ', 1)[-1] }}</span><span>{{ n }} questions</span></li>{% endif %}{% endfor %}</ul>
+        {% endfor %}
+        <p class="mock-detail-source">Topic coverage follows the <a href="https://www.pearsonvue.com/content/dam/VUE/vue/en/documents/publications/580501.pdf" target="_blank" rel="noopener noreferrer">Pearson VUE LCSW Law &amp; Ethics outline (January 2024)</a>. ClickCert questions are independent study material, not official exam questions.</p>
+      </details>
+      <details class="mock-start-detail" id="mock-scoring">
+        <summary>How the practice score works</summary>
+        <p><strong>Scoring note:</strong> The Mock Exam scores all
+          {{ total }} practice items. No pass/fail threshold is shown — the real exam uses equated
+          scaling with no published raw cut score.</p>
+        <p>Unanswered items are counted as incorrect in the practice score. Use the score and breakdown as study feedback, not a prediction of your official result.</p>
+      </details>
+    </div>
+    <aside class="mock-start-ready" aria-labelledby="ready-title">
+      <h2 id="ready-title">Ready for a full session?</h2>
+      <p class="mock-session-size"><strong>{{ total }} questions</strong><span>·</span><strong>{{ minutes }} minutes</strong></p>
+      <p>Set aside an uninterrupted block of time and put your notes away.</p>
+      <div class="mock-start-critical">
+        <p><strong>No pause.</strong> The timer starts only when you press Start Mock Exam and keeps running if you switch tabs. At zero, the exam submits automatically.</p>
+        <p><strong>Stay in the exam.</strong> Leaving the exam for another app page or logging out <strong>abandons</strong> your unfinished attempt. It will not appear in your exam history.</p>
+      </div>
+      <form method="post" action="{{ url_for('mock_start') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="primary">Start Mock Exam <span aria-hidden="true">→</span></button>
+      </form>
+      <div class="mock-practice-alternative"><p>Not ready for a timed session?</p><a href="{{ url_for('practice_home') }}">Practice at your own pace →</a></div>
+    </aside>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

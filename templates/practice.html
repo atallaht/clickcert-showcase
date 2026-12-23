@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Practice — ClickCert{% endblock %}
+{% block content %}
+{% if free_practice and free_complete %}
+<h1>Practice</h1>
+<link rel="stylesheet" href="{{ url_for('static', filename='free-tier.css') }}?v=5">
+{% with cap = free_complete %}{% include "_free_completed.html" %}{% endwith %}
+<section class="card cap-summary">
+  <h2>Your free sample is complete</h2>
+  <p>All six sections are answered. Further practice, including repeats, requires full access.</p>
+  <ul class="cap-sections">
+    {% for s in free_complete.sections %}
+    <li><span><strong>{{ s.code }}</strong>{{ s.name }}</span><span class="count">{{ s.answered }} / {{ s.available }} answered</span></li>
+    {% endfor %}
+  </ul>
+  <a class="cap-secondary" href="{{ url_for('home') }}">View your section overview</a>
+</section>
+{% else %}
+{% if free_practice %}
+<div class="notice" role="note"><strong>Free practice</strong> uses a fixed sample from each official section, enough to begin measuring strengths and focus areas on your dashboard after answering each section's sample. This is limited study evidence, not a diagnosis or pass prediction. <a href="{{ url_for('options') }}#subscription">Upgrade for the full question bank, analytics and mock exams</a>.</div>
+{% endif %}
+{% if not scopes %}
+  <div class="notice warn" role="note">
+    <strong>No question bank is loaded.</strong> The app is awaiting the verified
+    question export. Until a verified bank is imported, practice is unavailable.
+  </div>
+{% else %}
+<div class="practice-shell">
+  {# ---------- left: pool chooser ---------- #}
+  <section class="card pool-panel" aria-labelledby="pool-heading">
+    <p class="panel-label" id="pool-heading">Choose a question pool</p>
+    <div class="pool-list" role="listbox" aria-label="Question pool"
+         data-seen='{{ seen_json }}' data-progress='{{ progress_json }}'>
+      {% set printed = {'law': false, 'ethics': false} %}
+      {% for sc in scopes %}
+      {% if sc.group == 'law' and not printed.law %}
+        {% if printed.update({'law': true}) %}{% endif %}<p class="pool-divider">Law sections</p>
+      {% endif %}
+      {% if sc.group == 'ethics' and not printed.ethics %}
+        {% if printed.update({'ethics': true}) %}{% endif %}<p class="pool-divider">Ethics sections</p>
+      {% endif %}
+      <div class="pool-row{% if sc.id == default_filter %} selected{% endif %}"
+           role="option" tabindex="0" data-pool="{{ sc.id }}"
+           data-title="{{ sc.label }}" data-count="{{ sc.count }}"
+           data-time="{{ sc.time }}" data-seen="{{ sc.seen }}"
+           data-includes='{{ sc.includes_names | tojson }}'
+           aria-selected="{% if sc.id == default_filter %}true{% else %}false{% endif %}">
+        <div class="pool-row-text">
+          <span class="pool-label">{{ sc.label }}</span>
+          <span class="pool-sub">{{ sc.count }} questions{% if sc.sub %} · {{ sc.sub }}{% endif %}</span>
+        </div>
+        {% if sc.group != 'pool' %}
+        <span class="pool-bar" title="{{ sc.seen }} of {{ sc.count }} seen"
+              aria-hidden="true"><span class="pool-bar-fill" style="width: {{ sc.progress }}%"></span></span>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {# ---------- right: preview ---------- #}
+  <section class="card preview-panel" aria-labelledby="preview-heading">
+    {% set cur = (scopes | selectattr('id', 'equalto', default_filter) | list) or scopes %}
+    <p class="panel-label">You'll practice</p>
+    <h1 class="preview-title">{{ cur[0].label }}</h1>
+    <div class="stats-grid">
+      <div class="stat-cell">
+        <p class="stat-label">Questions</p>
+        <p class="stat-value">{{ cur[0].count }}</p>
+      </div>
+      <div class="stat-cell">
+        <p class="stat-label">Est. time</p>
+        <p class="stat-value">{{ cur[0].time }}</p>
+      </div>
+      <div class="stat-cell">
+        <p class="stat-label">Seen</p>
+        <p class="stat-value">{{ cur[0].seen }}</p>
+      </div>
+    </div>
+    <p class="panel-label includes-label">Includes</p>
+    <ul class="includes-list">
+      {% for name in cur[0].includes_names %}<li>{{ name }}</li>{% endfor %}
+    </ul>
+    <form method="get" action="{{ url_for('practice_next') }}" id="pool-form">
+      <input type="hidden" name="filter" id="pool-input" value="{{ cur[0].id }}">
+    </form>
+    <button type="submit" form="pool-form" class="primary start-btn">Start Practice</button>
+  </section>
+</div>
+<p class="muted practice-note">Practice shows one question at a time.
+   Your default filter can be changed in Options.</p>
+{% endif %}
+{% endif %}{# /free_practice and free_complete #}
+{% endblock %}
+{% block scripts %}{% if not (free_practice and free_complete) %}<script src="{{ url_for('static', filename='pool.js') }}"></script>{% endif %}{% endblock %}

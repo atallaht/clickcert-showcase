@@ -1,0 +1,5 @@
+<details class="rationale" {% if not collapsed_default %}open{% endif %}>
+  <summary>Show rationale</summary>
+  <p class="rationale-text">{{ q['rationale'] }}</p>
+  <p class="source-ref"><strong>Source:</strong> {{ q['source_reference'] | source_link | safe }}</p>
+</details>

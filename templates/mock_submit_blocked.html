@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Submit blocked — ClickCert{% endblock %}
+{% block content %}
+<div class="card" role="alert">
+  <h1 class="home-title">Exam not submitted yet</h1>
+  <p><strong>{{ missing_count }} of your answers could not be saved to the
+     server</strong> (question{{ 's' if missing_count != 1 }} {{
+     missing_positions | join(', ') }}).</p>
+  <p>Nothing has been lost — your exam is still in progress and your other
+     answers are saved. This usually means your session expired or the
+     connection dropped.</p>
+  <ul>
+    <li>Go back to the exam tab and press <strong>Submit Exam</strong> again, or</li>
+    <li>Reload the exam page (your saved answers are restored), review, and submit.</li>
+  </ul>
+  <p>If it keeps failing, your 90-minute timer is still running and your
+     saved answers will be graded automatically when it ends.</p>
+  <a class="primary btnrow" href="{{ url_for('mock_take', attempt_id=attempt['id']) }}">Back to the exam</a>
+</div>
+{% endblock %}

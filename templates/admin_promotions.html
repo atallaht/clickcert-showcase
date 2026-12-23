@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Promotions — ClickCert{% endblock %}
+{% block content %}
+<div class="quality-admin">
+<h1>Promotions</h1>
+{% include '_admin_tabs.html' %}
+<p class="muted">One-time access codes for user testing. The first person to enter a code
+   in Settings &rarr; Subscription gets Active Subscription status; after that the code
+   is spent. The code stored here is the account change itself — no payment is involved.</p>
+{% if promo_error %}<div class="notice warn" role="alert">{{ promo_error }}</div>{% endif %}
+<form method="post" action="{{ url_for('admin_promo_create') }}" class="promo-create">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="new_promo_code">Create a code</label>
+  <div class="promo-row">
+    <input type="text" id="new_promo_code" name="code" maxlength="64"
+           autocomplete="off" spellcheck="false" placeholder="e.g. FALLTEST-01">
+    <button type="submit" class="secondary">Create code</button>
+  </div>
+</form>
+<div class="admin-scroll">
+<table class="stats promo-table">
+  <thead>
+  <tr>
+    <th scope="col">Code</th>
+    <th scope="col">Created</th>
+    <th scope="col">Status</th>
+    <th scope="col">Redeemed by</th>
+    <th scope="col">Redeemed at</th>
+  </tr>
+  </thead>
+  <tbody>
+  {% for r in promo_codes %}
+  <tr>
+    <td><code>{{ r['code'] }}</code></td>
+    <td>{{ r['created_at'] | int | datetime_fmt }}</td>
+    <td>{% if r['redeemed_by'] %}<span class="status-pill sub-pill-active">Used</span>
+        {% else %}<span class="status-pill sub-pill-inactive">Unused</span>{% endif %}</td>
+    <td>{{ r['redeemed_by_email'] or '—' }}</td>
+    <td>{% if r['redeemed_at'] %}{{ r['redeemed_at'] | int | datetime_fmt }}{% else %}—{% endif %}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5"><p>No promo codes yet.</p></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+</div>
+{% endblock %}

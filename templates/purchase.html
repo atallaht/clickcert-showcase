@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}One-time purchase — ClickCert{% endblock %}
+{% block content %}
+<h1>One-time purchase</h1>
+
+{% if error %}
+<div class="notice bad" role="alert">{{ error }}</div>
+{% endif %}
+
+{% if has_access %}
+<div class="notice ok" role="status">
+  Your account already has Active status or a confirmed purchase. No additional purchase is needed.
+</div>
+<p class="muted">You can still open the <a href="{{ url_for('home') }}">dashboard</a> and start a mock exam.</p>
+
+{% elif not configured or price_cents is none %}
+<p class="muted">Payments are not available in this environment right now. Please try again later.</p>
+
+{% else %}
+{% if not email_verified %}
+<div class="notice warn verify-note" id="verify-before-purchase" role="alert">
+  <p class="verify-note-title">Verify your email address before purchasing a subscription.</p>
+  <p class="muted">Your account's current email address is not verified yet. Open
+    the verification link sent to it, or request a new one from your
+    Profile page.</p>
+  <div class="btnrow">
+    <a class="go-profile-btn" id="goto-profile-btn"
+       href="{{ url_for('profile') }}">Go to Profile</a>
+  </div>
+</div>
+{% endif %}
+<p class="muted">One-time payment. No subscription, no auto-renewal.</p>
+
+<section class="card">
+  {% if price_cents is not none %}
+  <h2>${{ '%.2f'|format(price_cents / 100) }} USD — one-time</h2>
+  {% endif %}
+  <ul>
+    <li>Every practice question with cited rationales</li>
+    <li>Untimed practice with corrective feedback</li>
+    <li>Timed 75-question mock exam, 90 minutes</li>
+    <li>Per-section analytics against the BBS outline</li>
+    <li>Exam history</li>
+  </ul>
+  <form method="post" action="{{ url_for('checkout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if not email_verified %}
+    <button type="submit" class="primary" id="checkout-btn"
+            disabled aria-disabled="true"
+            aria-describedby="verify-before-purchase">Continue to secure payment</button>
+    {% else %}
+    <button type="submit" class="primary" id="checkout-btn">Continue to secure payment</button>
+    {% endif %}
+  </form>
+  <p class="muted">You will be taken to Stripe to pay securely. ClickCert never sees or stores your card details.</p>
+</section>
+{% endif %}
+{% endblock %}

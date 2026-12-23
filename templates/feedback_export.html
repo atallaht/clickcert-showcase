@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Frozen manual review packet — ClickCert{% endblock %}
+{% block content %}
+<div class="quality-admin">
+<h1>Frozen manual review packet</h1>
+{% include '_admin_tabs.html' %}
+<p>ID <code>{{ packet.id }}</code> · {{ packet.exported_at|datetime_utc_fmt }} UTC · base fingerprint <code>{{ packet.base_fingerprint }}</code></p>
+<p>This immutable export never invokes an agent, regenerates questions or publishes a bank. Verify the base and obtain owner approval before any external work.</p>
+<div class="btnrow"><button id="copy-packet" type="button" class="primary">Copy packet</button><a href="{{ url_for('admin_feedback_download',packet_id=packet.id) }}" class="button secondary">Download Markdown</a></div>
+<p id="copy-status" role="status">Manual-copy fallback: select the text below and copy it.</p>
+<label for="packet-text">Frozen Markdown</label><textarea id="packet-text" readonly rows="30">{{ packet.markdown }}</textarea>
+<p><a href="{{ url_for('admin_question_feedback') }}">Back to Question feedback</a></p>
+<script src="{{ url_for('static',filename='feedback-export.js') }}?v=1"></script>
+</div>
+{% endblock %}

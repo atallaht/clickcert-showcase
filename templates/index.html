@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — ClickCert{% endblock %}
+{% block content %}
+<header class="home-header">
+  <h1 class="home-title">Hey there, {{ first_name or 'there' }}!</h1>
+  {% if not bank_hash %}
+  <div class="notice warn" role="note">
+    <strong>No question bank is loaded.</strong> The app is awaiting the verified
+    question export. Import contract: <code>RESEARCH-AND-DESIGN.md §3.3</code>.
+    Until a verified bank is imported, this app is <strong>not ready for real study</strong>.
+  </div>
+  {% endif %}
+</header>
+
+{% if free_sample is not none %}
+<link rel="stylesheet" href="{{ url_for('static', filename='free-tier.css') }}?v=5">
+{% if free_sample.complete %}
+{% with cap = free_sample %}{% include "_free_completed.html" %}{% endwith %}
+{% else %}
+<section class="free-welcome card" aria-labelledby="free-welcome-title">
+  <h2 id="free-welcome-title">Welcome to your free account</h2>
+  <p>Your free plan includes this dashboard and a fixed sample of {{ free_sample.target }} practice questions: five in each exam section. Your answers and study history stay saved.</p>
+  <label for="free-sample-progress">{{ free_sample.answered }} of {{ free_sample.target }} questions answered</label>
+  <progress id="free-sample-progress" value="{{ free_sample.answered }}" max="{{ free_sample.target }}">{{ free_sample.answered }} / {{ free_sample.target }}</progress>
+  {% if free_sample.available < free_sample.target %}
+  <p role="note">Only {{ free_sample.available }} of {{ free_sample.target }} sample questions are available in the current bank. The full section overview needs five answered questions in every section and is not available yet.</p>
+  {% else %}
+  <p>Answer all {{ free_sample.target }} sample questions to see your strengths and areas to focus on across all six sections. Skipping or repeating a question does not move this progress forward.</p>
+  {% endif %}
+  <a class="btn free-practice-cta" href="{{ url_for('practice_home') }}">{% if free_sample.answered %}Continue practice{% else %}Start practice{% endif %}</a>
+  <p class="muted">Full access adds the complete question bank, Analytics and timed mock exams. Your free sample remains available.</p>
+</section>
+{% endif %}
+{% if free_sample.complete %}
+<section id="free-overview" class="card free-overview" aria-labelledby="free-overview-title">
+  <h2 id="free-overview-title">Strengths and focus</h2>
+  <p>You have answered the full sample. This is a measured section overview of your sample practice, not an exam readiness assessment or a pass prediction.</p>
+  <p class="muted">Accuracy counts all answered attempts on the current fixed sample, including repeats; skips are excluded. A small sample is a starting point for study, not a reliable diagnosis.</p>
+  <ul class="free-sections">
+    {% for section in free_sample.sections %}
+    <li class="free-section">
+      <h3 class="free-section-name"><span class="free-section-code">{{ section.code }}</span>{{ section.name.split('. ', 1)[1] if '. ' in section.name else section.name }}</h3>
+      <p class="free-stat">
+        <span class="free-bar" aria-hidden="true"><span class="free-bar-fill {{ 'good' if section.strength else 'low' }}" style="width: {{ section.pct or 0 }}%"></span></span>
+        <span class="free-pct-value">{{ section.pct }}%</span>
+      </p>
+      <p class="free-meta">{{ section.correct }} correct of {{ section.answered }} answered</p>
+      <p class="section-status">{{ 'Sample strength' if section.strength else 'Focus area' }} · sample complete</p>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% elif not dash %}
+{# bank not loaded: the notice above explains why study metrics are unavailable #}
+{% elif not dash.has_data %}
+{# ---- EMPTY STATE: signed in, zero practice + zero full mocks ---- #}
+<section class="dash-start" aria-labelledby="dash-start-title">
+  <div class="dash-start-card">
+    <h2 id="dash-start-title">Welcome to ClickCert</h2>
+    <p>Your dashboard fills in as you study. Two ways to start:</p>
+    <div class="dash-start-actions">
+      <a class="btn primary" href="{{ url_for('practice_home') }}">Answer your first question</a>
+      <a class="btn" href="{{ url_for('mock_home') }}">Take a baseline mock exam</a>
+    </div>
+    <p class="muted">A baseline mock exam is 75 questions in 90 minutes and gives you a
+    starting score to beat. Your readiness checklist, accuracy trend, and section
+    mastery will appear here after your first answers.</p>
+  </div>
+</section>
+
+{% else %}
+{# ---- LOADED STATE ---- #}
+{% set p = dash.practice %}
+{% set m = dash.mocks %}
+{% set r = dash.readiness %}
+
+{# ===== Readiness checklist (the "am I ready" answer) ===== #}
+<section class="readiness" aria-labelledby="readiness-title">
+  <div class="readiness-head">
+    <h2 id="readiness-title">Exam readiness</h2>
+    {% if dash.pace %}
+    <span class="pace-pill {% if dash.pace.days_left < 14 %}pace-urgent{% elif dash.pace.days_left < 30 %}pace-soon{% else %}pace-ok{% endif %}">
+      Exam {{ dash.pace.exam_ts|date_fmt }} · {{ dash.pace.days_left }} days left
+    </span>
+    {% else %}
+    <a class="pace-pill pace-set" href="{{ url_for('options') }}">Set your exam date for a pace check</a>
+    {% endif %}
+  </div>
+  <p class="readiness-verdict {% if r.ready %}ready{% endif %}">
+    {% if r.ready %}
+    <strong>On track.</strong> All {{ r.total }} readiness conditions are met — sit a final mock exam this week to confirm.
+    {% else %}
+    <strong>{{ r.passed }} of {{ r.total }} conditions met.</strong> The real exam publishes no numeric
+    passing score, so this checklist tracks our recommended preparation target
+    ({{ dash.target_pct|int }}%) — it is a study signal, not a pass prediction.
+    {% endif %}
+  </p>
+  <ul class="readiness-list">
+    {% for c in r.checks %}
+    <li class="rcheck {% if c.ok %}ok{% else %}miss{% endif %}">
+      <span class="rcheck-mark" aria-hidden="true">{% if c.ok %}✓{% else %}○{% endif %}</span>
+      <span class="rcheck-body">
+        <span class="rcheck-label">{{ c.label }}</span>
+        <span class="rcheck-evidence">{{ c.evidence }}</span>
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+{# ===== Stat row ===== #}
+<section class="dash-stats" aria-label="Key stats">
+  {% if p %}
+  <a class="dstat" href="{{ url_for('practice_home') }}">
+    <span class="dstat-value">{% if p.recent_answered >= dash.min_sample %}{{ p.recent_pct }}%{% else %}—{% endif %}</span>
+    <span class="dstat-label">Accuracy · last {{ p.recent_answered }} answered</span>
+    <span class="dstat-sub">{{ p.correct }}/{{ p.answered }} overall ({{ p.pct }}%)</span>
+  </a>
+  <div class="dstat">
+    <span class="dstat-value">{{ p.streak }}<span class="dstat-of"> day{% if p.streak != 1 %}s{% endif %}</span></span>
+    <span class="dstat-label">Current streak</span>
+    <span class="dstat-sub">{{ p.active_days }} active days</span>
+  </div>
+  {% else %}
+  <a class="dstat dstat-empty" href="{{ url_for('practice_home') }}">
+    <span class="dstat-value">—</span>
+    <span class="dstat-label">Practice accuracy</span>
+    <span class="dstat-sub">Answer questions to see your accuracy</span>
+  </a>
+  <div class="dstat dstat-empty">
+    <span class="dstat-value">0</span>
+    <span class="dstat-label">Current streak</span>
+    <span class="dstat-sub">Practice on consecutive days to build one</span>
+  </div>
+  {% endif %}
+  {% if m.completed %}
+  <a class="dstat" href="{{ url_for('history') }}">
+    <span class="dstat-value">{{ m.latest.pct }}%</span>
+    <span class="dstat-label">Latest mock exam · {{ m.latest.score }}/75</span>
+    <span class="dstat-sub">Best {{ m.best }}/75 · {{ m.completed }} completed{% if m.abandoned %} · {{ m.abandoned }} abandoned{% endif %}</span>
+  </a>
+  {% else %}
+  <a class="dstat dstat-empty" href="{{ url_for('mock_home') }}">
+    <span class="dstat-value">—</span>
+    <span class="dstat-label">Latest mock exam</span>
+    <span class="dstat-sub">No mock exams yet — take one to see your exam-day score</span>
+  </a>
+  {% endif %}
+  <div class="dstat">
+    <span class="dstat-value">{{ dash.study_seconds|study_time }}</span>
+    <span class="dstat-label">Time studied</span>
+    <span class="dstat-sub">practice + mock exams</span>
+  </div>
+</section>
+
+{# ===== Trends: 14-day practice sparkline + mock score trend ===== #}
+<section class="dash-trends">
+  {% if p %}
+  <div class="trend-card">
+    <h3>Practice · last 14 days</h3>
+    <svg class="spark" viewBox="0 0 280 64" role="img"
+         aria-label="Questions answered per day for the last 14 days">
+      {% set maxn = p.sparkline|map(attribute='answered')|max or 1 %}
+      {% set bw = 280 / 14 %}
+      {% for d in p.sparkline %}
+      {% set h = (d.answered / maxn * 52)|round(1) if maxn else 0 %}
+      {% set x = (loop.index0 * bw + 1)|round(1) %}
+      {% set y = (60 - h)|round(1) %}
+      <rect x="{{ x }}" y="{{ y }}" width="{{ (bw - 3)|round(1) }}" height="{{ h or 0.5 }}"
+            rx="2" class="spark-bar{% if d.answered == 0 %} zero{% endif %}">
+        <title>{{ d.date }}: {{ d.correct }}/{{ d.answered }} correct</title>
+      </rect>
+      {% endfor %}
+    </svg>
+    <p class="trend-foot">{{ p.active_days }} active days · streak {{ p.streak }}</p>
+  </div>
+  {% endif %}
+  <div class="trend-card">
+    <h3>Mock exam trend</h3>
+    {% if m.trend %}
+    <svg class="spark" viewBox="0 0 280 64" role="img"
+         aria-label="Mock exam scores, oldest to newest">
+      {% set n = m.trend|length %}
+      {% set bw = 280 / n %}
+      {% for t in m.trend %}
+      {% set h = ((t.pct or 0) / 100 * 52)|round(1) %}
+      {% set x = (loop.index0 * bw + 1)|round(1) %}
+      {% set y = (60 - h)|round(1) %}
+      {% set over = (t.pct or 0) >= dash.target_pct %}
+      <rect x="{{ x }}" y="{{ y }}" width="{{ (bw - 6)|round(1) }}" height="{{ h }}"
+            rx="2" class="spark-bar mock {% if over %}at-target{% endif %}">
+        <title>Mock exam {{ t.id }}: {{ t.score }}/75 ({{ t.pct }}%)</title>
+      </rect>
+      {% endfor %}
+      {# target line at 70% #}
+      <line x1="0" y1="{{ (60 - 0.70 * 52)|round(1) }}" x2="280" y2="{{ (60 - 0.70 * 52)|round(1) }}"
+            class="target-line" />
+    </svg>
+    <p class="trend-foot">Target line {{ dash.target_pct|int }}% · {{ m.at_target_count }} of {{ m.completed }} at target{% if m.degenerate %} · {{ m.degenerate }} early submit(s) excluded{% endif %}</p>
+    {% else %}
+    <p class="trend-empty">No completed mock exams yet. Your first full mock exam sets the baseline.</p>
+    <a class="btn" href="{{ url_for('mock_home') }}">Start a mock exam</a>
+    {% endif %}
+  </div>
+</section>
+
+{# ===== Section mastery ===== #}
+{% if p %}
+<section class="mastery" aria-labelledby="mastery-title">
+  <h2 id="mastery-title">Section mastery</h2>
+  <p class="mastery-sub">Practice accuracy by exam section. The dashed line is our
+  recommended {{ dash.target_pct|int }}% preparation target.</p>
+  <ul class="mastery-list">
+    {% for s in ['1A','1B','1C','2A','2B','2C'] %}
+    {% set sec = p.by_section[s] %}
+    <li class="mastery-row">
+      <a class="mastery-name" href="{{ url_for('practice_home') }}">
+        <span class="mastery-code">{{ s }}</span>
+        <span class="mastery-full">{{ sec.name.split('. ', 1)[1] if '. ' in sec.name else sec.name }}</span>
+      </a>
+      <span class="mastery-bar-wrap">
+        <span class="mastery-bar">
+          <span class="mastery-fill {% if not sec.sufficient %}low-sample{% elif (sec.pct or 0) >= dash.target_pct %}good{% elif (sec.pct or 0) >= 60 %}mid{% else %}low{% endif %}"
+                style="width: {{ sec.pct or 0 }}%"></span>
+          <span class="mastery-target" style="left: {{ dash.target_pct }}%"></span>
+        </span>
+        <span class="mastery-pct">
+          {% if sec.sufficient %}{{ sec.pct }}%{% else %}insufficient data{% endif %}
+        </span>
+      </span>
+      <span class="mastery-meta">{{ sec.correct }}/{{ sec.answered }} correct{% if sec.skipped %} · {{ sec.skipped }} skipped{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{# ===== Review backlog (derived — no new tables) ===== #}
+{% if dash.backlog.total %}
+<section class="backlog" aria-labelledby="backlog-title">
+  <h2 id="backlog-title">Review queue</h2>
+  <p><strong>{{ dash.backlog.total }} questions</strong> seen but not yet answered correctly —
+  the fastest way to raise your score. Practice serves least-recently-seen questions first,
+  so these keep coming up until you get them right.</p>
+  <a class="btn" href="{{ url_for('practice_home') }}">Practice your weak areas</a>
+</section>
+{% endif %}
+
+{% endif %}{# /has_data #}
+{% endblock %}

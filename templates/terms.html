@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terms of Use — ClickCert</title>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='legal.css') }}">
+</head>
+<body class="legal">
+{% if staging %}
+<link rel="stylesheet" href="{{ url_for('static', filename='staging.css') }}?v=3">
+<div class="staging-banner staging-banner--{{ staging_status }}" role="note">
+  <span class="staging-dot" aria-hidden="true"></span>
+  {{ staging_status_label }} &middot; {{ staging_version }} &middot; DB snapshot {{ staging_snapshot or 'Unknown' }}
+</div>
+{% endif %}
+<div class="legal-top">
+  <a class="logo-lockup" href="{{ url_for('index') }}"><img class="logo-mark" src="{{ url_for('static', filename='logo-mark.svg') }}" alt="" aria-hidden="true"><span class="logo-word">ClickCert</span></a>
+  <a class="backlink" href="{{ url_for('index') }}">← Back to home</a>
+</div>
+
+<main class="legal-main">
+  <p class="eyebrow">Legal</p>
+  <h1>Terms of Use</h1>
+  <p class="updated">Effective October 4, 2026 · Beta service</p>
+
+  <h2>1. Agreement</h2>
+  <p>These Terms of Use ("Terms") govern your use of ClickCert, a study aid for the
+    California LCSW Law &amp; Ethics exam operated by Theo Atallah ("ClickCert," "we," "us")
+    at <a href="https://clickcert.org">https://clickcert.org</a>. By creating an account or using the service, you agree to
+    these Terms. If you do not agree, do not use the service. These Terms apply for as
+    long as you use the service; your account and our obligations under it are also
+    governed by our <a href="{{ url_for('privacy') }}">Privacy Policy</a>.</p>
+  <p>ClickCert is in beta. Features, availability, and pricing may change as the service
+    matures. Material changes to these Terms will be posted on this page with an updated
+    effective date; continued use after a change constitutes acceptance.</p>
+
+  <h2>2. Eligibility and accounts</h2>
+  <p>You must be at least 18 years old and preparing for (or interested in) the California
+    LCSW Law &amp; Ethics exam to use ClickCert. You agree to:</p>
+  <ul>
+    <li>provide accurate registration information and keep it current;</li>
+    <li>keep your password confidential — you are responsible for activity under your account;</li>
+    <li>use one account per person; do not share credentials.</li>
+  </ul>
+  <p>We may suspend or terminate accounts that violate these Terms.</p>
+
+  <h2>3. Acceptable use</h2>
+  <p>ClickCert is for personal study. You agree <strong>not</strong> to:</p>
+  <ul>
+    <li>scrape, crawl, harvest, or systematically bulk-download any part of the service,
+        including questions, rationales, citations, or page content, by automated or
+        scripted means;</li>
+    <li>copy, reproduce, republish, upload, transmit, or redistribute questions or answer
+        explanations outside the service, in any form, including sharing account access
+        to excerpt content;</li>
+    <li>attempt to circumvent rate limits, access controls, or technical measures we use
+        to protect the content and the service;</li>
+    <li>use the service unlawfully; interfere with or disrupt the service; probe or scan
+        it for vulnerabilities without written permission; or reverse engineer portions of
+        it except as permitted by law;</li>
+    <li>misrepresent your identity, or use the service to impersonate others.</li>
+  </ul>
+
+  <h2>4. Enforcement; bans and refunds</h2>
+  <p>We may investigate suspected violations. If we determine, in our reasonable judgment,
+    that you or your account (a) scraped, harvested, systematically downloaded, or
+    attempted to extract content, or (b) otherwise abused the service, we may act with or
+    without prior notice: we may throttle or suspend access, and/or
+    <strong>terminate the account permanently ("ban"), with no refund of any fees paid
+    or amounts outstanding</strong>. A banned account may not be re-registered under the
+    same or a different identity. We may also preserve records of the activity and
+    disclose them to service providers, platforms, or law enforcement where required or
+    appropriate under law. No refund applies to fees for the period in which the violation
+    occurred or to fees already paid.</p>
+
+  <h2>5. Ownership of content and license to you</h2>
+  <p><strong>The questions, answer options, rationales, citations, code, design, and all
+    other content and materials in ClickCert (the "Content") are owned by ClickCert and
+    its operator and protected by copyright and other laws.</strong> Questions in the bank
+    originate from ClickCert's independent authoring; they are not copied from, nor are
+    they the confidential property of, any exam administrator. We do not claim rights in
+    the underlying statutes, regulations, or ethics codes cited in the Content — those
+    belong to their respective sources, and citations are provided as scholarly
+    references.</p>
+  <p>Subject to these Terms, we grant you a limited, personal, non-exclusive,
+    non-transferable, revocable license to access and display the Content for your own
+    individual exam preparation. Everything not expressly granted is reserved. Any
+    permitted use of the service or its Content beyond that license is without the
+    permission of ClickCert and would constitute copyright infringement and/or breach of
+    contract; we reserve all rights and remedies.</p>
+
+  <h2>6. Feedback</h2>
+  <p>If you send suggestions or feedback, you grant us a perpetual, royalty-free license
+    to use it to improve the service, without obligation or attribution.</p>
+
+  <h2>7. Availability; changes</h2>
+  <p>We aim for continuous availability but provide the service "as is" during beta;
+    scheduled or unscheduled downtime may occur, and features may change or be withdrawn.
+    We are not liable for unavailability, including during exam-prep-critical periods,
+    and we do not guarantee that content will be retained, or results achieved, from any
+    study period.</p>
+
+  <h2>8. Disclaimers</h2>
+  <p>ClickCert is a study aid only. <strong>It is not the exam, and it is not legal
+    advice.</strong> Content is written from cited primary sources for educational
+    purposes and may contain errors or become out of date. We disclaim all warranties,
+    express or implied, including merchantability, fitness for a particular purpose, and
+    non-infringement, to the maximum extent permitted by law. ClickCert is not affiliated
+    with, endorsed by, or sponsored by the California Board of Behavioral Sciences (BBS),
+    Pearson VUE, NASW, ASWB, or any government body.</p>
+
+  <h2>9. Limitation of liability</h2>
+  <p>To the maximum extent permitted by law, ClickCert's aggregate liability arising out
+    of or relating to the service is limited to the greater of (a) the amount you paid us
+    in the 12 months before the claim or (b) USD $100. We are not liable for indirect,
+    incidental, special, consequential, or punitive damages, including lost profits, lost
+    study time, or exam outcomes. If you are a California resident, you may have rights
+    that this section cannot limit under California law; nothing here limits liability
+    that cannot be limited by law.</p>
+
+  <h2>10. Indemnification</h2>
+  <p>You agree to defend, indemnify, and hold harmless ClickCert and its operator from
+    claims, damages, and reasonable costs arising from your violation of these Terms or
+    your use of the service in a way that is not authorized by them.</p>
+
+  <h2>11. Termination</h2>
+  <p>You may stop using the service at any time. We may suspend or terminate your access
+    for violation of these Terms, with the consequences described in Section 4, or for
+    any other reason on notice (for accounts in good standing, notice will be
+    reasonable). On termination, your license to the Content ends immediately.</p>
+
+  <h2>12. Governing law</h2>
+  <p>These Terms are governed by the laws of the State of California, without regard to
+    conflict-of-law rules. Any dispute will be brought in the state or federal courts
+    located in Sacramento County, California, unless mandatory law gives you a different
+    forum.</p>
+
+  <h2>13. Contact</h2>
+  <p>Questions about these Terms: <a href="mailto:support@clickcert.org">support@clickcert.org</a>.</p>
+</main>
+
+<footer class="legal-foot">
+  <p>ClickCert · <a href="{{ url_for('terms') }}">Terms of Use</a> ·
+     <a href="{{ url_for('privacy') }}">Privacy Policy</a> ·
+     Not affiliated with the BBS, Pearson VUE, NASW, or ASWB. Not legal advice.</p>
+</footer>
+</body>
+</html>

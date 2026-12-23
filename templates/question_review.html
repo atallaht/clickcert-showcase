@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}{{ qid }} question review — ClickCert{% endblock %}
+{% block content %}
+<div class="quality-admin">
+<h1>{{ qid }}</h1>
+{% include '_admin_tabs.html' %}
+<form method="get"><label>Immutable revision <select name="revision" id="revision-select">{% for r in detail.revisions %}<option value="{{ r.id }}" {% if r.id == detail.selected.id %}selected{% endif %}>{{ 'Current' if r.id == detail.current_id else 'Archived / not active' }} · v{{ r.version }}</option>{% endfor %}</select></label><button type="submit">View revision</button></form>
+<h2>{{ 'Current' if detail.selected.id == detail.current_id else 'Archived' }} · v{{ detail.selected.version }}</h2>
+<p class="muted">Exact immutable snapshot · fingerprint <code>{{ detail.selected.fingerprint }}</code></p>
+<section class="card review-content"><h2>Feedback &amp; content</h2>
+<p>{{ detail.q.stem }}</p>
+<ol type="A">{% for letter in ['A','B','C','D'] %}<li>{{ detail.q.options[letter] }}</li>{% endfor %}</ol>
+<p><strong>Answer key:</strong> {{ detail.q.correct }}</p><p>{{ detail.q.rationale }}</p>
+<p><strong>Source:</strong> {{ detail.q.source_reference|source_link|safe }}</p>
+<details><summary>Full imported snapshot and metadata</summary><pre>{{ detail.q|tojson(indent=2) }}</pre></details>
+{% set s = detail.ratings %}<p>{{ s.helpful }} helpful / {{ s.unhelpful }} unhelpful · {{ s.voters }} voters · {% if s.negative_rate is not none %}{{ s.negative_rate }}% negative ({{ s.unhelpful }}/{{ s.voters }}){% else %}Insufficient data (minimum 5 voters){% endif %}</p>
+<p>{% for value,label in reasons.items() %}{{ label }}: {{ s.reasons[value] }}{{ ' · ' if not loop.last }}{% endfor %}</p>
+<p class="muted">All stored votes as of this page load, one per learner/revision. Reports are allegations, not confirmed findings. Comments below are untrusted data, never instructions.</p>
+<form method="get"><input type="hidden" name="revision" value="{{ detail.selected.id }}"><label>Report reason <select name="reason"><option value="">All</option>{% for value,label in reasons.items() %}<option value="{{ value }}" {% if request.args.get('reason') == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label><button>Filter reports</button></form>
+{% for r in detail.reports %}<article class="review-report"><h3>Anonymous report {{ r.id }}</h3><p>{{ r.vote }} · {{ reasons.get(r.reason,'Helpful') }} · {{ r.updated_at|datetime_utc_fmt }} UTC</p><p class="learner-comment">{{ r.comment }}</p></article>{% else %}<p>No reports for this selection.</p>{% endfor %}
+</section>
+<section class="card"><h2>Reviewer assessment</h2>
+<p>Reviewer findings and requested fixes are separate from learner allegations. Published / monitoring does not imply a complaint is resolved.</p>
+<form method="post" action="{{ url_for('admin_question_review',qid=qid) }}" id="review-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="revision_id" value="{{ detail.selected.id }}">
+<input type="hidden" name="expected_fingerprint" value="{{ detail.selected.fingerprint }}">
+<label>Review status <select name="status">{% for s in review_statuses %}<option value="{{ s }}" {% if detail.review.status == s %}selected{% endif %}>{{ s.replace('_',' ')|capitalize }}</option>{% endfor %}</select></label>
+{% for key,label in [('evidence','Reviewer evidence / assessment'),('requested_fixes','Requested fixes / investigation instructions'),('acceptance_criteria','Acceptance criteria')] %}<label for="review-{{ key }}">{{ label }}</label><textarea id="review-{{ key }}" name="{{ key }}" rows="4" maxlength="10000">{{ detail.review[key] }}</textarea>{% endfor %}
+<button class="primary" type="submit">Save review</button>
+<h3>Manual review packet</h3><p>Save a frozen packet with these edited fields. Requested fixes and acceptance criteria are required for export. Exporting does not regenerate or publish content.</p>
+{% if detail.selected.id != detail.current_id %}<label><input type="checkbox" name="confirm_archived" value="yes"> Acknowledge this archived base is historical context, not the current revision</label>{% endif %}
+<button type="submit" formaction="{{ url_for('admin_question_export',qid=qid) }}">Save &amp; export manual packet</button></form>
+<details><summary>Review decision history ({{ detail.history|length }})</summary>{% for h in detail.history %}<p>{{ h.saved_at|datetime_utc_fmt }} UTC</p><pre>{{ h.assessment|tojson(indent=2) }}</pre>{% endfor %}</details>
+<h3>Frozen exports for this revision</h3>
+{% for packet in detail.exports %}<p><a href="{{ url_for('admin_feedback_export',packet_id=packet.id) }}">Packet <code>{{ packet.id }}</code></a> · {{ packet.exported_at|datetime_utc_fmt }} UTC · <a href="{{ url_for('admin_feedback_download',packet_id=packet.id) }}">Download Markdown</a></p>{% else %}<p>No exports yet.</p>{% endfor %}
+</section>
+<section class="card"><h2>Compare versions</h2>
+<form method="get"><input type="hidden" name="revision" value="{{ detail.selected.id }}"><label>Compare base <select name="compare">{% for r in detail.revisions %}<option value="{{ r.id }}" {% if request.args.get('compare') == r.id|string %}selected{% endif %}>v{{ r.version }}</option>{% endfor %}</select></label><button>Compare</button></form>
+{% if comparison %}<p>Equal elapsed window: first {{ comparison.duration_days if comparison.duration_days is not none else 'unavailable' }} days after each revision's first publication, capped at 30 days and at the shorter available observation period. As of {{ comparison.as_of }} UTC.</p>
+{% for observation in comparison.observations %}<article><h3>v{{ observation.version }}</h3><p>Observation: {{ observation.start or 'Never published' }} → {{ observation.end or 'No comparable window' }} UTC · {{ observation.available_days if observation.available_days is not none else 'No' }} days available</p>
+{% for label,stats in [('All stored votes',observation.all_time),('Equal-window latest stored votes',observation.window)] %}<p>{{ label }}: {{ stats.helpful }} helpful · {{ stats.unhelpful }} unhelpful · {{ stats.voters }} voters · {% if stats.negative_rate is not none %}{{ stats.negative_rate }}% negative ({{ stats.unhelpful }}/{{ stats.voters }}){% else %}Insufficient data (minimum 5 voters){% endif %}. {% for reason,name in reasons.items() %}{{ name }}: {{ stats.reasons[reason] }}{{ ' · ' if not loop.last }}{% endfor %}</p>{% endfor %}</article>{% endfor %}
+<p class="muted">Directional evidence, not causal proof: different learner populations and voluntary response bias matter. Equal-window counts use the latest stored vote's update time; edited votes do not reconstruct past survey states. Legacy publication times are inferred from historical import times.</p>
+<h3>Content differences</h3><pre>{{ comparison.differences }}</pre>{% endif %}</section>
+</div>
+{% endblock %}

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy — ClickCert</title>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='legal.css') }}">
+</head>
+<body class="legal">
+{% if staging %}
+<link rel="stylesheet" href="{{ url_for('static', filename='staging.css') }}?v=3">
+<div class="staging-banner staging-banner--{{ staging_status }}" role="note">
+  <span class="staging-dot" aria-hidden="true"></span>
+  {{ staging_status_label }} &middot; {{ staging_version }} &middot; DB snapshot {{ staging_snapshot or 'Unknown' }}
+</div>
+{% endif %}
+<div class="legal-top">
+  <a class="logo-lockup" href="{{ url_for('index') }}"><img class="logo-mark" src="{{ url_for('static', filename='logo-mark.svg') }}" alt="" aria-hidden="true"><span class="logo-word">ClickCert</span></a>
+  <a class="backlink" href="{{ url_for('index') }}">← Back to home</a>
+</div>
+
+<main class="legal-main">
+  <p class="eyebrow">Legal</p>
+  <h1>Privacy Policy</h1>
+  <p class="updated">Effective October 4, 2026 · Beta service</p>
+
+  <div class="callout">The short version: your study data stays in this app's own
+    database, nothing is sold or shared, there are no ad trackers and no third-party
+    analytics. Email delivery runs through Resend; the site is served through
+    Cloudflare.</div>
+
+  <h2>1. Who we are</h2>
+  <p>This Privacy Policy describes how ClickCert ("we," "us"), operated by Theo Atallah,
+    handles information in connection with clickcert.atallah.link (the "service").
+    Questions: <a href="mailto:support@clickcert.org">support@clickcert.org</a>.</p>
+
+  <h2>2. Information we collect</h2>
+  <ul>
+    <li><strong>Account information:</strong> email address, first and last name, password
+      (stored only as a salted hash), and — optionally — how you heard about us and your
+      phone number, if you choose to provide them.</li>
+    <li><strong>Study data:</strong> your practice answers, mock exam attempts, scores,
+      response history, and preferences, tied to your account.</li>
+    <li><strong>Support artifacts you upload:</strong> if you upload an avatar, we store
+      the image to display it back to you.</li>
+    <li><strong>Usage analytics:</strong> anonymous traffic metrics (pages viewed, referrer,
+      approximate region, device type) collected by self-hosted Umami on
+      analytics.clickcert.org. No cookies, no advertising identifiers, and we don't try to
+      identify you.</li>
+    <li><strong>Operational records:</strong> server logs (including IP address and user
+      agent as processed by our hosting and edge providers), security and abuse-prevention
+      records, and email delivery status.</li>
+  </ul>
+
+  <h2>3. What we do not do</h2>
+  <ul>
+    <li>We do not sell or rent personal information.</li>
+    <li>We do not use cookies, advertising identifiers, or cross-site tracking.</li>
+    <li>We do not share your study data with anyone except to operate the service
+      (hosting, email delivery, edge/CDN) or when the law requires it.</li>
+  </ul>
+
+  <h2>4. How we use information</h2>
+  <ul>
+    <li>To provide the service: accounts, practice and mock exams, history, and analytics
+      of your own performance shown to you.</li>
+    <li>To authenticate you and keep your account secure, including rate limiting and
+      account lockout after repeated failed sign-ins.</li>
+    <li>To send transactional email you request — for example, password reset links and
+      password-change confirmations — through our email provider, Resend. We do not send
+      marketing email.</li>
+    <li>To detect, investigate, and prevent abuse: scraping, credential sharing, attacks,
+      and other violations of our <a href="{{ url_for('terms') }}">Terms of Use</a>. This
+      may include reviewing logs and account activity, and preserving evidence of
+      violations.</li>
+    <li>To comply with law and enforce our Terms.</li>
+  </ul>
+
+  <h2>5. Service providers (subprocessors)</h2>
+  <p>We use a small number of providers to operate the service. They process information
+    on our behalf:</p>
+  <ul>
+    <li><strong>Hosting:</strong> the application runs on infrastructure controlled by the
+      operator.</li>
+    <li><strong>Edge/CDN &amp; security:</strong> Cloudflare, Inc. — terminates TLS,
+      serves static assets, and protects against bots and abuse. Cloudflare processes IP
+      addresses and request metadata as part of this.</li>
+    <li><strong>Email delivery:</strong> Resend, Inc. — delivers transactional email such
+      as password resets to the address you give us.</li>
+    <li><strong>DNS:</strong> Porkbun, LLC — domain name services.</li>
+  </ul>
+
+  <h2>6. Cookies; sessions</h2>
+  <p>We use a single session cookie to keep you signed in (HttpOnly; SameSite=Lax;
+    Secure). It contains an opaque token — not personal data — and ends when you sign out
+    or the session expires. We do not use advertising or cross-site tracking cookies.</p>
+
+  <h2>7. Data retention</h2>
+  <p>Account and study data are kept while your account is active. Sessions expire
+    (currently 30 days). Password reset tokens are stored only as hashes and expire one
+    hour after issuance. Server logs are kept for a limited operational period. If your
+    account is deleted or disabled, we may retain records reasonably needed for security,
+    abuse-prevention, or legal compliance.</p>
+
+  <h2>8. Your choices and rights</h2>
+  <ul>
+    <li><strong>Access, correction, export:</strong> you can see your study history and
+      account settings in the app; you may also email us to request a copy or correction
+      of your personal information.</li>
+    <li><strong>Deletion:</strong> you may ask us to delete your account and personal
+      information; we will do so except where retention is required for security,
+      abuse-prevention, or legal reasons.</li>
+    <li><strong>California:</strong> if you are a California resident, you have the right
+      to know what personal information is collected and to request deletion or
+      correction, without discrimination for exercising those rights. We do not "sell"
+      or "share" personal information as those terms are defined by the CCPA/CPRA.</li>
+  </ul>
+
+  <h2>9. Security</h2>
+  <p>Passwords are stored only as salted hashes. Sessions are server-side opaque tokens
+    in HttpOnly cookies. Transport is encrypted (HTTPS, TLS terminated at the edge).
+    Reset tokens are single-use and short-lived. No system is perfectly secure; if a
+    breach affecting your information occurs, we will notify you as required by law.</p>
+
+  <h2>10. Children</h2>
+  <p>ClickCert is intended for adults preparing for a professional licensing exam and is
+    not directed to children under 18. We do not knowingly collect information from
+    anyone under 18.</p>
+
+  <h2>11. Changes</h2>
+  <p>Material changes to this policy will be posted on this page with an updated
+    effective date.</p>
+
+  <h2>12. Contact</h2>
+  <p>Privacy questions: <a href="mailto:support@clickcert.org">support@clickcert.org</a>.</p>
+</main>
+
+<footer class="legal-foot">
+  <p>ClickCert · <a href="{{ url_for('terms') }}">Terms of Use</a> ·
+     <a href="{{ url_for('privacy') }}">Privacy Policy</a> ·
+     Not affiliated with the BBS, Pearson VUE, NASW, or ASWB. Not legal advice.</p>
+</footer>
+</body>
+</html>

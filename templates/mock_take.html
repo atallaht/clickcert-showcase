@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Mock exam in progress — ClickCert{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='mock.css') }}?v=1.6.2-1">
+<div class="mock-exam">
+<div class="mockbar" role="region" aria-label="Exam timer and navigation">
+  <div class="timer" id="timer" data-deadline="{{ attempt['deadline'] }}"
+       aria-live="off">--:--</div>
+  <div class="mock-progress">
+    <span id="answered-count" class="muted answered-label"></span>
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </div>
+  <button type="button" id="qnav-toggle" class="icon-btn qnav-toggle"
+          aria-expanded="false" aria-controls="qnav"
+          aria-label="Show question navigator">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+         aria-hidden="true" class="chev-icon">
+      <path d="m6 9 6 6 6-9" display="none"/>
+      <path d="m6 9 6 6 6-6"/>
+    </svg>
+  </button>
+  <form method="post" action="{{ url_for('mock_submit', attempt_id=attempt['id']) }}" id="submit-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="primary" id="submit-exam-btn">Submit Exam</button>
+  </form>
+</div>
+<!-- Submit-confirmation modal (replaces the browser's native confirm() for
+     early submits with unanswered items). Markup lives here, behavior in
+     mock.js. Cancel = hide + refocus the exam; Submit = confirm for real. -->
+<div class="modal-backdrop confirm-backdrop" id="submit-confirm-modal" hidden>
+  <div class="modal confirm-modal" role="dialog" aria-modal="true" aria-labelledby="submit-confirm-title">
+    <h2 class="confirm-title" id="submit-confirm-title">Submit with unanswered questions?</h2>
+    <p class="confirm-msg" id="submit-confirm-msg"></p>
+    <div class="confirm-actions">
+      <button type="button" class="secondary" id="submit-confirm-cancel">Cancel</button>
+      <button type="button" class="primary" id="submit-confirm-go">Submit anyway</button>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop leave-backdrop" id="leave-confirm-modal" hidden>
+  <div class="modal leave-modal" role="dialog" aria-modal="true" aria-labelledby="leave-confirm-title" aria-describedby="leave-confirm-msg">
+    <p class="leave-brand">ClickCert · Mock exam</p>
+    <h2 id="leave-confirm-title">Leave this exam?</h2>
+    <p id="leave-confirm-msg">You are leaving an unfinished exam. Navigating away can abandon this attempt without recording a score. Stay in the exam to keep answering, or confirm that you want to leave.</p>
+    <div class="leave-actions">
+      <button type="button" class="secondary" id="leave-confirm-cancel">Stay in exam</button>
+      <button type="button" class="primary leave-danger" id="leave-confirm-go">Leave exam</button>
+    </div>
+  </div>
+</div>
+<p id="view-status" class="notice warn" role="status" hidden></p>
+<div id="save-banner" class="save-banner" hidden></div>
+<div id="submit-error" class="notice warn" role="alert" hidden></div>
+<noscript><p class="error" role="alert">JavaScript is required to navigate and save answers in this exam. Enable it and reload. Your server-recorded deadline still applies.</p></noscript>
+<div class="mock-layout">
+<nav class="qnav collapsed" aria-label="Question navigator" id="qnav" data-open="false">
+  <h2>Question navigator</h2>
+  <p class="muted">Jump to any question to answer or review it.</p>
+  <div class="qnav-grid">
+  {% for it in items %}
+  <a href="#q{{ loop.index }}" class="qnav-btn" data-pos="{{ loop.index }}"
+     id="qnav-{{ loop.index }}" aria-label="Question {{ loop.index }} — unanswered">{{ loop.index }}<svg class="nav-flag" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M5 21V3h13l-3 4 3 4H5"/></svg></a>
+  {% endfor %}
+  </div>
+  <p class="muted">Filled: answered · Outline: current</p>
+  <p class="flag-legend"><svg class="flag-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3h13l-3 4 3 4H5"/></svg> Flagged for review</p>
+  <button type="button" class="secondary" id="next-flagged" disabled>Go to next flagged →</button>
+  <p id="flag-count" class="muted" role="status"></p>
+</nav>
+<div class="mock-main">
+<p id="flag-status" role="status" hidden></p>
+<form id="mock-form" data-view-url="{{ url_for('mock_view', attempt_id=attempt['id']) }}" data-answer-url="{{ url_for('mock_answer', attempt_id=attempt['id']) }}" data-flag-url="{{ url_for('mock_flag', attempt_id=attempt['id']) }}">
+  {% for it in items %}
+  {% set q = snapshot['questions'][loop.index0] %}
+  {% set qnum = loop.index %}
+  <section class="qblock" id="q{{ qnum }}" data-qid="{{ q['id'] }}" data-pos="{{ qnum }}" data-flagged="{{ 'true' if q['id'] in flagged_qids else 'false' }}" {% if not loop.first %}hidden{% endif %}>
+    <h2 id="question-heading-{{ qnum }}" tabindex="-1">Question {{ qnum }} of {{ items|length }}</h2>
+    <fieldset>
+      <legend class="sr-only">Answer choices for question {{ qnum }}</legend>
+      <div class="q-stem"><span class="qnum">{{ qnum }}.</span> {{ q['stem'] }}
+        <span class="tag">{{ q['section'] }} · {{ q['domain'] }}</span></div>
+      {% for letter in ['A','B','C','D'] %}
+      <div class="choice">
+        <input type="radio" id="q{{ qnum }}-{{ letter }}" name="a{{ qnum }}"
+               value="{{ letter }}" data-qid="{{ q['id'] }}" data-pos="{{ qnum }}"
+               {% if it['selected'] == letter %}checked{% endif %}>
+        <label for="q{{ qnum }}-{{ letter }}"><span class="letter">{{ letter }}</span> {{ q['options'][letter] }}</label>
+      </div>
+      {% endfor %}
+    </fieldset>
+  </section>
+  {% endfor %}
+</form>
+<div class="question-controls">
+  <button type="button" id="flag-review" class="flag-toggle" aria-pressed="false" aria-label="Flag for review" title="Flag this question for review"><svg class="flag-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3h13l-3 4 3 4H5"/></svg><span id="flag-label">Flag for review</span><span class="flag-label-mobile" aria-hidden="true">Flag</span></button>
+  <div class="step-controls">
+    <button type="button" id="previous-question" class="secondary" disabled>← Previous</button>
+    <button type="button" id="next-question" class="primary">Next →</button>
+  </div>
+</div>
+<p class="muted">Flags clear when you submit. Unanswered items are counted as incorrect in the practice score.</p>
+</div>
+</div>
+</div>
+<script>window.MOCK_ATTEMPT_ID = {{ attempt['id'] }};</script>
+<script src="{{ url_for('static', filename='question-views.js') }}?v=1.5.2"></script>
+<script src="{{ url_for('static', filename='mock.js') }}?v=1.5.2"></script>
+{% endblock %}

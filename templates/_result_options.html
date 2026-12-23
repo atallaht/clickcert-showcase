@@ -1,0 +1,34 @@
+{# Shared result-options macro: renders a question's choices with the
+   practice-style result decoration. Used by the mock review (results.html).
+   item: review item with .selected (letter or None), .correct_flag,
+         .question (options {A..D}, correct, id)
+Rules (owner spec, same as practice):
+  chosen + correct  -> choice-has-result choice-correct + check glyph
+  chosen + wrong    -> choice-has-result choice-wrong + x glyph
+  correct on wrong  -> choice-has-result choice-correct choice-key (hollow)
+  everything else   -> plain .choice (empty radio, default state)
+Unanswered: no decoration anywhere; options render as plain disabled radios. #}
+{% macro result_options(item) %}
+{% set sel = item.selected %}
+{% set key = item.question.correct %}
+<fieldset class="choices-review">
+  {% for letter in ['A','B','C','D'] %}
+  {% set is_sel = (letter == sel) %}
+  {% set is_key = (letter == key) %}
+  {% set answered = sel is not none %}
+  <div class="choice
+              {%- if answered and is_sel and item.correct_flag %} choice-has-result choice-correct
+              {%- elif answered and is_sel %} choice-has-result choice-wrong
+              {%- elif answered and not item.correct_flag and is_key %} choice-has-result choice-correct choice-key
+              {%- endif %}" data-letter="{{ letter }}">
+    <input type="radio" id="rv-{{ item.question.id }}-{{ letter }}" name="rv-{{ item.question.id }}"
+           value="{{ letter }}" disabled {% if is_sel %}checked{% endif %}>
+    <span class="result-glyph
+                 {%- if answered and is_sel and not item.correct_flag %} glyph-x
+                 {%- elif answered and is_sel and item.correct_flag %} glyph-check
+                 {%- endif %}" aria-hidden="true"></span>
+    <label for="rv-{{ item.question.id }}-{{ letter }}"><span class="letter">{{ letter }}</span> {{ item.question.options[letter] }}</label>
+  </div>
+  {% endfor %}
+</fieldset>
+{% endmacro %}

@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+{% block title %}Users — ClickCert{% endblock %}
+{% block content %}
+<div class="quality-admin">
+<h1>Users</h1>
+{% include '_admin_tabs.html' %}
+<p class="muted">Every registered account, with role and status. Disabling an account
+   blocks sign-in immediately and terminates its active sessions; a disabled user
+   sees the notice to email support@clickcert.org. You cannot change your
+   own account's role or status.</p>
+<form method="get" class="feedback-filters" role="search">
+<label>Search name, current or previous email <input type="search" name="search" value="{{ search }}" aria-label="Search users by name or email, including a previous address"></label>
+<div class="feedback-filter-actions u-filter-actions"><button type="submit">Search</button>
+{% if search %}<a class="button secondary" href="{{ url_for('admin_settings') }}">Clear</a>{% endif %}</div>
+</form>
+{% if action_error %}<div class="notice warn" role="alert">{{ action_error }}</div>{% endif %}
+
+<div class="admin-scroll">
+<table class="stats admin-users">
+  <thead>
+  <tr>
+    <th scope="col">User</th>
+    <th scope="col">Created</th>
+    <th scope="col">Last accessed</th>
+    <th scope="col">Role</th>
+    <th scope="col">Status</th>
+    <th scope="col">Subscription</th>
+    <th scope="col">Actions</th>
+  </tr>
+  </thead>
+  <tbody>
+  {% for u in users %}
+  <tr>
+    <td class="u-cell">
+      <span class="u-email">
+        {{ u['email'] }}{% set uh = (email_history.get(u['id'], []) if email_history else []) %}
+        {% if uh %}
+        <span class="email-info-wrap">
+          <button type="button" class="email-info-btn" id="email-info-btn-{{ u['id'] }}"
+                  aria-expanded="false" aria-controls="email-info-card-{{ u['id'] }}"
+                  aria-label="Email history for {{ u['email'] }}">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v4h1"/>
+            </svg>
+          </button>
+          <span class="email-info-card" id="email-info-card-{{ u['id'] }}" role="status"
+                aria-label="Previous email addresses">
+            <span class="email-info-head">Previous addresses</span>
+            <ul class="email-info-list">
+              {% for e in uh %}<li>{{ e }}</li>{% endfor %}
+            </ul>
+          </span>
+        </span>
+        {% endif %}
+      </span>
+      {% if u['first_name'] or u['last_name'] %}<span class="u-name">{{ u['first_name'] }} {{ u['last_name'] }}</span>{% endif %}
+    </td>
+    <td>{{ u['created_at'] | int | datetime_fmt }}</td>
+    <td>{% if u['last_seen'] %}{{ u['last_seen'] | int | datetime_fmt }}{% else %}<span class="muted">never</span>{% endif %}</td>
+    <td>
+      {% if u['role'] == 'admin' %}<span class="role-pill role-admin">Admin</span>
+      {% else %}<span class="role-pill role-standard">Standard</span>{% endif %}
+    </td>
+    <td>
+      {% if u['disabled'] %}<span class="status-pill status-disabled">Disabled</span>
+      {% else %}<span class="status-pill status-active">Enabled</span>{% endif %}
+    </td>
+    <td>
+      {% if u['subscription_active'] %}<span class="status-pill sub-pill-active">Active</span>
+      {% else %}<span class="status-pill sub-pill-inactive">Inactive</span>{% endif %}
+    </td>
+    <td class="u-actions">
+      {% if u['email'] == admin_email %}
+        <div class="u-menu-wrap">
+          <button type="button" class="u-menu-btn" aria-haspopup="true" disabled
+                  aria-expanded="false" title="You cannot change your own account"
+                  aria-label="No actions available for your own account">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+          </button>
+        </div>
+      {% else %}
+        <span class="u-menu-wrap">
+          <button type="button" class="u-menu-btn" aria-haspopup="true"
+                  aria-expanded="false" aria-label="Actions for {{ u['email'] }}">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+          </button>
+          <span class="u-menu menu-dropdown" role="menu" aria-label="Actions for {{ u['email'] }}" hidden>
+            {% if u['disabled'] %}
+            <form method="post" action="{{ url_for('admin_action') }}" class="menu-item-form" role="none">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="enable">
+              <input type="hidden" name="user_id" value="{{ u['id'] }}">
+              <button type="submit" class="menu-item" role="menuitem">Enable account</button>
+            </form>
+            {% else %}
+            <form method="post" action="{{ url_for('admin_action') }}" class="menu-item-form" role="none">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="disable">
+              <input type="hidden" name="user_id" value="{{ u['id'] }}">
+              <button type="submit" class="menu-item menu-item-danger" role="menuitem">Disable account</button>
+            </form>
+            {% endif %}
+            {% if u['subscription_active'] %}
+            <form method="post" action="{{ url_for('admin_action') }}" class="menu-item-form" role="none">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="deactivate_subscription">
+              <input type="hidden" name="user_id" value="{{ u['id'] }}">
+              <button type="submit" class="menu-item" role="menuitem">Deactivate Subscription</button>
+            </form>
+            {% else %}
+            <form method="post" action="{{ url_for('admin_action') }}" class="menu-item-form" role="none">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="activate_subscription">
+              <input type="hidden" name="user_id" value="{{ u['id'] }}">
+              <button type="submit" class="menu-item" role="menuitem">Activate Subscription</button>
+            </form>
+            {% endif %}
+            {% if u['role'] == 'admin' %}
+            <form method="post" action="{{ url_for('admin_action') }}" class="menu-item-form" role="none">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="make_standard">
+              <input type="hidden" name="user_id" value="{{ u['id'] }}">
+              <button type="submit" class="menu-item" role="menuitem">Set role: Standard</button>
+            </form>
+            {% else %}
+            <form method="post" action="{{ url_for('admin_action') }}" class="menu-item-form" role="none">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="make_admin">
+              <input type="hidden" name="user_id" value="{{ u['id'] }}">
+              <button type="submit" class="menu-item" role="menuitem">Set role: Admin</button>
+            </form>
+            {% endif %}
+          </span>
+        </span>
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="7"{% if search %}><p>No accounts match “{{ search }}”. <a href="{{ url_for('admin_settings') }}">Clear the search</a> to see all users.</p>{% else %}><p>No accounts yet.</p>{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+</div>
+<noscript><style>.u-menu { display: flex !important; position: static; }
+.u-menu[hidden] { display: flex !important; }</style></noscript>
+<script>
+(function () {
+  var openWrap = null;
+  var openCard = null;
+  function close() {
+    if (!openWrap) return;
+    var btn = openWrap.querySelector('.u-menu-btn');
+    var menu = openWrap.querySelector('.u-menu');
+    if (menu) { menu.hidden = true; menu.style.position = menu.style.top = menu.style.right = ''; }
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    openWrap = null;
+  }
+  function infoClose() {
+    if (!openCard) return;
+    openCard.classList.remove('open');
+    openCard.style.position = openCard.style.top = openCard.style.right = '';
+    var btn = openCard.parentElement.querySelector('.email-info-btn');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    openCard = null;
+  }
+  function closeAll() { close(); infoClose(); }
+  document.addEventListener('click', function (e) {
+    var infoBtn = e.target.closest('.email-info-btn');
+    if (infoBtn) {
+      var wrap = infoBtn.closest('.email-info-wrap');
+      var card = wrap && wrap.querySelector('.email-info-card');
+      if (!card) return;
+      if (openCard === card) { infoClose(); return; }
+      infoClose();
+      // fixed positioning so the table's overflow scroll never clips the card;
+      // .open makes the reveal independent of hover (touch and keyboard path)
+      var r = infoBtn.getBoundingClientRect();
+      card.classList.add('open');
+      card.style.position = 'fixed';
+      card.style.top = (r.bottom + 6) + 'px';
+      card.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
+      infoBtn.setAttribute('aria-expanded', 'true');
+      openCard = card;
+      return;
+    }
+    if (!e.target.closest('.email-info-card')) infoClose();
+    var btn = e.target.closest('.u-menu-btn');
+    if (!btn) { if (openWrap && !e.target.closest('.u-menu')) close(); return; }
+    var menuWrap = btn.closest('.u-menu-wrap');
+    if (openWrap === menuWrap) { close(); return; }
+    close();
+    var menu = menuWrap.querySelector('.u-menu');
+    if (menu) {
+      // fixed positioning so the table's overflow scroll never clips the menu
+      var r2 = btn.getBoundingClientRect();
+      menu.style.position = 'fixed';
+      menu.style.top = (r2.bottom + 6) + 'px';
+      menu.style.right = Math.max(8, window.innerWidth - r2.right) + 'px';
+      menu.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      openWrap = menuWrap;
+      // arm scroll-to-close after the open-click's own auto-scroll settles
+      armed = false;
+      setTimeout(function () { armed = true; }, 250);
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeAll();
+  });
+  // Keyboard: a focused (i) button opens with Enter/Space through the normal
+  // click event — no separate focus reveal. Focus leaving closes the card.
+  document.addEventListener('focusout', function (e) {
+    if (openCard && e.target.classList &&
+        e.target.classList.contains('email-info-btn')) {
+      // close when focus moves away, unless it moved into the card itself
+      setTimeout(function () {
+        if (openCard && document.activeElement &&
+            (document.activeElement === openCard ||
+             openCard.contains(document.activeElement))) return;
+        infoClose();
+      }, 0);
+    }
+  });
+  // keep aria-expanded truthful during hover-only reveal (CSS path)
+  document.addEventListener('mouseover', function (e) {
+    var btn = e.target.closest && e.target.closest('.email-info-btn');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+  });
+  document.addEventListener('mouseout', function (e) {
+    var btn = e.target.closest && e.target.closest('.email-info-btn');
+    if (btn && !openCard) btn.setAttribute('aria-expanded', 'false');
+  });
+  // close on scroll/resize — but not for the auto-scroll the browser performs
+  // while scrolling the button itself into view on open (grace period)
+  var armed = false;
+  window.addEventListener('scroll', function () {
+    if (armed) close();
+    if (openCard) infoClose();
+  }, true);
+  window.addEventListener('resize', closeAll);
+})();
+</script>
+<noscript><style>
+.email-info-card { display: inline-block !important; position: static; }
+.email-info-card[hidden] { display: inline-block !important; }
+</style></noscript>
+{% endblock %}

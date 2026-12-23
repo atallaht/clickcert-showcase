@@ -1,0 +1,64 @@
+/* Stage-only release status: never share product-theme colors or hide
+   the stage banner in production via CSS. State is supplied by app.py. */
+:root { --staging-banner-h: 44px; }
+
+.staging-banner {
+  height: var(--staging-banner-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  background: #991b1b;                /* red 800: checks incomplete */
+  color: #ffffff;
+  font-family: "Inter", system-ui, "Segoe UI", sans-serif;
+  font-size: .875rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  text-align: center;
+  padding: 0 1rem;
+  z-index: 200;
+  position: relative;
+}
+
+.staging-banner .staging-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: #fca5a5;
+  box-shadow: 0 0 0 3px rgba(252, 165, 165, .25);
+  flex: none;
+}
+
+/* ── App pages (base.html family): header sticks below the banner ──
+   All body offsets are keyed to body.has-staging-banner (set next to the
+   markup in base.html) so the stylesheet can never reserve banner space on
+   a page whose banner markup is absent (the v1.3.0 prod regression). */
+body.app-shell .staging-banner {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+}
+body.app-shell.has-staging-banner { padding-top: calc(56px + var(--staging-banner-h)); --app-chrome-h: calc(56px + var(--staging-banner-h)); }
+body.app-shell.has-staging-banner .app-header { top: var(--staging-banner-h); }
+body.app-shell.has-staging-banner .sidenav { top: calc(56px + var(--staging-banner-h)); }
+
+/* Explicit states override both theme modes; color alone never conveys state. */
+.staging-banner--testing,
+html[data-theme="dark"] .staging-banner--testing {
+  background: #92400e;
+  color: #ffffff;
+}
+.staging-banner--testing .staging-dot { background: #fbbf24; }
+.staging-banner--verified,
+html[data-theme="dark"] .staging-banner--verified {
+  background: #166534;
+  color: #ffffff;
+}
+.staging-banner--verified .staging-dot { background: #86efac; }
+
+/* ── Standalone pages (landing/login/legal/…): banner is in normal flow
+   at the top of the document; the sticky .topbar on login-family pages
+   uses absolute positioning so it needs no offset. ── */
+
+@media (max-width: 480px) {
+  :root { --staging-banner-h: 56px; }
+  .staging-banner { font-size: .75rem; line-height: 1.3; gap: .45rem; }
+  .staging-banner .staging-dot { width: 7px; height: 7px; }
+}

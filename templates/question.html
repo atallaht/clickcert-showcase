@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Practice question — ClickCert{% endblock %}
+{% block content %}
+<div class="practice-progress muted" aria-live="polite">
+  Filter: <strong>{{ {'all': 'All topics'}.get(filt, {'Law':'Law','Ethics':'Ethics'}.get(filt, SECTION_NAMES.get(filt, filt))) }}</strong>
+  · {{ pool_n }} question{{ 's' if pool_n != 1 }} in pool
+  · {{ session_answered }} answered in last 24h
+  · {{ total_answered }} answered total
+</div>
+<section class="card qcard" data-qid="{{ q['qid'] }}">
+  <form method="post" action="{{ url_for('practice_answer') }}" id="qform"
+        data-next-url="{{ url_for('practice_next', filter=filt) }}"
+        data-view-url="{{ url_for('practice_view') }}"
+        data-skip-url="{{ url_for('practice_skip') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="qid" value="{{ q['qid'] }}">
+    <input type="hidden" name="served_ref" value="{{ served_ref }}">
+    <input type="hidden" name="filter" value="{{ filt }}">
+    <input type="hidden" name="last" value="{{ q['qid'] }}">
+    <fieldset id="choice-group">
+      <div class="q-stem">{{ q['stem'] }}</div>
+      {% for letter in ['A','B','C','D'] %}
+      <div class="choice{% if answered %}{% if letter == selected %} choice-has-result {{ 'choice-correct' if correct else 'choice-wrong' }}{% elif not correct and letter == q.correct %} choice-has-result choice-correct choice-key{% endif %}{% endif %}" data-letter="{{ letter }}">
+        {% if answered %}<span class="result-glyph{% if letter == selected %} {{ 'glyph-check' if correct else 'glyph-x' }}{% endif %}"></span>{% endif %}
+        <input type="radio" id="opt-{{ letter }}" name="choice" value="{{ letter }}" {% if answered %}disabled {% if selected == letter %}checked{% endif %}{% endif %}>
+        <label for="opt-{{ letter }}"><span class="letter">{{ letter }}</span> {{ q['options'][letter] }}</label>
+      </div>
+      {% endfor %}
+    </fieldset>
+    <div id="fb-region" aria-live="polite">{% if answered %}{% include '_rationale.html' %}{% endif %}</div>
+    <div class="btnrow">
+      <button type="submit" id="submit-btn" class="primary" {% if answered %}hidden{% endif %}>Submit</button>
+      {% if answered %}<a href="{{ url_for('practice_next', filter=filt) }}" id="skip-btn" class="button primary">Next</a>{% else %}<button type="submit" formaction="{{ url_for('practice_skip') }}" id="skip-btn" class="secondary">Skip</button>{% endif %}
+      {% include '_quality_controls.html' %}
+    </div>
+  </form>
+  <p id="quality-status" role="status" aria-live="polite">{{ feedback_message or '' }}</p>
+  <form method="post" action="{{ url_for('practice_quality_feedback') }}" id="quality-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="qid" value="{{ q.qid }}">
+    <input type="hidden" name="served_ref" value="{{ served_ref }}">
+    <input type="hidden" name="filter" value="{{ filt }}">
+    <div id="quality-panel" {% if not expand_feedback %}hidden{% endif %}>
+      <fieldset><legend>Choose one primary reason</legend>
+      {% for value,label in [('factual','Factually incorrect'),('unrelated','Unrelated'),('confusing','Confusing')] %}
+      <label><input type="radio" name="reason" value="{{ value }}" {% if saved.reason == value %}checked{% endif %}> {{ label }}</label>
+      {% endfor %}</fieldset>
+      <label for="quality-comment">Optional comment</label>
+      <textarea id="quality-comment" name="comment" maxlength="2000" rows="3">{{ saved.comment }}</textarea>
+      <div class="btnrow"><button type="submit" name="vote" value="down" class="primary">Send</button>
+      <button type="button" id="quality-cancel" class="secondary">Cancel</button><noscript><a href="{{ url_for('practice_next', filter=filt) }}">Cancel and next</a></noscript></div>
+    </div>
+  </form>
+</section>
+<p id="view-status" class="notice warn" role="status" hidden></p>
+<script src="{{ url_for('static', filename='question-views.js') }}?v=1.5.2"></script>
+<script src="{{ url_for('static', filename='practice.js') }}?v=6"></script>
+{% endblock %}

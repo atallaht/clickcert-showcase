@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Analytics — ClickCert{% endblock %}
+{% block content %}
+<div class="analytics-page">
+<h1>Analytics</h1>
+<p class="muted">Your study evidence, explained.</p>
+{% set progress = dash.progress %}{% set p = dash.practice %}{% set m = dash.mocks %}
+{% if not bank_hash %}<p class="notice warn">No question bank imported yet.</p>{% endif %}
+{% if not progress.full %}
+<section class="analytics-banner" aria-labelledby="progress-title">
+<h2 id="progress-title">Your analytics are taking shape</h2>
+<p>You’ve answered {{ progress.answered }} practice questions across {{ progress.sections_started }} of {{ progress.section_count }} sections. Each study session adds evidence.</p>
+<ul class="analytics-gates">
+{% for gate in progress.gates %}
+<li class="analytics-gate {% if gate.met %}met{% endif %}" id="gate-{{ gate.key }}"><span aria-label="{% if gate.met %}Met{% else %}Not yet met{% endif %}">{% if gate.met %}✓{% else %}○{% endif %}</span> <span>{{ gate.label }}</span><strong>{% if gate.need %}{{ gate.have }}/{{ gate.need }}{% else %}{{ gate.have }} seen · bank unavailable{% endif %}</strong></li>
+{% endfor %}
+</ul>
+{% set action = progress.next_action %}
+<a class="btn primary analytics-action" href="{{ action.href }}" title="{{ action.reason }}" aria-describedby="action-reason">{{ action.label }} →</a>
+<p id="action-reason" class="muted">{{ action.reason }}</p>
+</section>
+{% endif %}
+{% if not p %}<p>No practice activity recorded yet.</p>{% endif %}
+<section class="analytics-card" aria-labelledby="stand-title">
+<h2 id="stand-title">Where you stand</h2>
+<p>{{ dash.target_pct|int }}% study target — not a pass prediction.</p>
+<div class="analytics-stats">
+<div class="dstat"><span class="dstat-label">Recent practice</span>
+{% if p and progress.gates_by_key.recent_accuracy_reliable.met %}<span class="dstat-value">{{ p.recent_correct }}<span class="dstat-of">/{{ p.recent_answered }} correct</span></span><span class="dstat-sub">{{ p.recent_pct }}% accuracy</span>
+{% else %}<span class="muted">insufficient data (n={{ p.recent_answered if p else 0 }}). {{ progress.gates_by_key.recent_accuracy_reliable.remaining }} more answers for a reliable sample — see the recent practice gate.</span>{% endif %}</div>
+<div class="dstat"><span class="dstat-label">Latest mock exam</span>
+{% if m.latest %}<span class="dstat-value">{{ m.latest.score }}<span class="dstat-of">/{{ progress.mock_total }}</span></span><span class="dstat-sub">{{ m.latest.pct }}% · {{ m.latest.answered }}/{{ progress.mock_total }} answered</span>{% else %}<span class="muted">Your first qualifying mock exam will establish a baseline — see the first mock exam gate.</span>{% endif %}</div>
+<div class="dstat"><span class="dstat-label">Best mock exam</span>
+{% if m.latest %}<span class="dstat-value">{{ m.best }}<span class="dstat-of">/{{ progress.mock_total }}</span></span><span class="dstat-sub">{{ mock_metrics.best_pct }}%</span>{% else %}<span class="muted">A completed qualifying mock exam will establish your best score.</span>{% endif %}</div>
+</div>
+<p>{{ p.streak if p else 0 }}-day streak · {{ p.active_days if p else 0 }} active days · estimated study time {{ dash.study_seconds|study_time }}.</p>
+{% if m.trend|length >= progress.trend_sentence_mocks %}
+{% set last3 = m.trend[-progress.trend_sentence_mocks:] %}
+<p>Last {{ progress.trend_sentence_mocks }} qualifying mock exams: {% for t in last3 %}{{ t.score }}/{{ progress.mock_total }} ({{ t.pct }}%){% if not loop.last %}, {% endif %}{% endfor %}. Latest versus the first of these: {{ mock_metrics.trend_comparison }}.</p>
+{% endif %}
+{% if dash.readiness.ready %}<h3 id="readiness-title" class="analytics-ready">You’re ready — sit a final mock to confirm.</h3>{% else %}<h3 id="readiness-title">Readiness study checks</h3><p class="muted">{{ dash.readiness.passed }}/{{ dash.readiness.total }} study checks met.</p>{% endif %}
+<ul class="analytics-checks">{% for check in view.checks %}<li><span aria-label="{% if check.ok %}Met{% else %}Not yet met{% endif %}">{% if check.ok %}✓{% else %}○{% endif %}</span><div><strong>{{ check.label }}</strong><p class="muted">{{ check.evidence }}</p></div></li>{% endfor %}</ul>
+</section>
+<section class="analytics-card" aria-labelledby="score-title">
+<h2 id="score-title">Why you scored the way you did</h2>
+{% if detail %}
+<p><strong>Mock exam {{ m.latest.id }} · {{ m.latest.score }}/{{ progress.mock_total }} ({{ m.latest.pct }}%)</strong> · {{ m.latest.submitted_at|date_fmt }}. {{ m.latest.answered }}/{{ progress.mock_total }} answered.</p>
+{% if m.trend|length >= progress.comparison_mocks %}
+<p>Versus the previous qualifying mock exam: {{ mock_metrics.comparison }}.</p>
+{% else %}<p class="muted">First qualifying mock exam — no prior score to compare.</p>{% endif %}
+{% for scope, heading in [('by_domain', 'By domain'), ('by_section', 'By outline section')] %}
+<h3>{{ heading }}</h3><div class="analytics-table-wrap"><table><thead><tr><th>Area</th><th>Correct / answered</th><th>Accuracy</th><th>Skips</th></tr></thead><tbody>
+{% for key, st in detail[scope].items() %}<tr><td>{{ st.name if st.name is defined else key }}{% if st.quota is defined and st.attempted < st.quota %}<small>{{ st.attempted }}/{{ st.quota }} answered versus section quota</small>{% endif %}</td><td>{{ st.correct }}/{{ st.attempted }}</td><td>{% if st.attempted >= progress.min_sample %}{{ st.pct }}%{% else %}<span class="muted">insufficient data (n={{ st.attempted }})</span>{% endif %}</td><td>{{ st.skipped }}</td></tr>{% endfor %}
+</tbody></table></div>{% endfor %}
+{% if detail.misses %}<h3>Observed misses</h3><ul>{% for miss in detail.misses %}<li>{{ miss.topic if miss.topic else miss.name }}: {{ miss.count }} of {{ detail.miss_total }} incorrect answered items{% if miss.topic %} in section {{ miss.section }}{% endif %}.</li>{% endfor %}</ul>{% else %}<p>No incorrect answered items in this mock exam.</p>{% endif %}
+<p class="muted">Skipped items are separate from misses. Breakdown accuracy uses answered items; the full score retains the {{ progress.mock_total }}-question denominator.</p>
+{% else %}<p class="muted">No completed mock yet — your practice picture is below. Your score breakdown unlocks after your first completed mock exam.</p>{% endif %}
+</section>
+<section class="analytics-card" aria-labelledby="focus-title">
+<h2 id="focus-title">Where you’re strong and where to focus</h2>
+<div class="analytics-columns">
+<div><h3>Measured strengths</h3>{% if view.strengths %}<ul>{% for st in view.strengths %}<li>{{ st.name }} — {{ st.correct }}/{{ st.attempted }} correct ({{ st.pct }}%).</li>{% endfor %}</ul>{% else %}<p class="muted">No measured strengths yet.</p>{% endif %}</div>
+<div><h3>Focus opportunities</h3>{% if view.opportunities %}<ul>{% for st in view.opportunities %}<li>{{ st.name }} — {{ st.correct }}/{{ st.attempted }} correct ({{ st.pct }}%).</li>{% endfor %}</ul>{% else %}<p class="muted">No measured sections below the {{ progress.section_floor_pct|int }}% study floor.</p>{% endif %}</div>
+</div>
+{% if not progress.full and view.missing %}<h3>Building comparable samples</h3><ul class="muted">{% for st in view.missing %}<li>{{ st.name }}: insufficient data (n={{ st.attempted }}) — {{ st.remaining }} more answers to compare.</li>{% endfor %}</ul>{% endif %}
+<h3>Study suggestions</h3>
+{% if view.suggestions %}<ul>{% for suggestion in view.suggestions %}<li><strong>{{ suggestion.name }}</strong> — {{ suggestion.evidence }}. <span class="muted">{{ suggestion.note }}</span> <a href="{{ url_for('practice_next', filter=suggestion.key) if suggestion.scope == 'section' else url_for('practice_home') }}">{% if suggestion.scope == 'section' %}Practice this section{% else %}Open practice{% endif %}</a>.</li>{% endfor %}</ul>{% else %}<p class="muted">Suggestions use observed misses in areas with reliable answered samples.</p>{% endif %}
+<h3>Bank coverage</h3>
+<p class="muted"><small>Coverage percentages appear after at least {{ progress.min_sample }} questions are seen overall or within a section.</small></p>
+<p class="muted">Coverage counts distinct bank questions encountered in practice or allocated to a mock exam, including unviewed or unanswered mock exam items. It does not confirm every question was viewed.</p>
+{% if dash.coverage.total %}<p>{{ dash.coverage.seen }}/{{ dash.coverage.total }} questions seen{% if dash.coverage.seen >= progress.min_sample %} ({{ dash.coverage.pct }}%){% else %} — insufficient data{% endif %}{% if dash.coverage.pct >= progress.coverage_target_pct %} · mostly covered{% endif %}.</p>
+<progress max="{{ dash.coverage.total }}" value="{{ dash.coverage.seen }}" aria-label="Overall bank questions seen">{{ dash.coverage.seen }}/{{ dash.coverage.total }}</progress>
+<ul class="analytics-coverage">{% for key, st in dash.coverage.per_section.items() %}{% if st.bank %}<li><span><strong>{{ st.name }}</strong> · {{ st.seen }}/{{ st.bank }} seen{% if st.seen >= progress.min_sample %} ({{ st.pct }}%){% else %} — insufficient data{% endif %}{% if st.pct >= progress.coverage_target_pct %} · mostly covered{% endif %}</span><progress max="{{ st.bank }}" value="{{ st.seen }}" aria-label="Section {{ st.name }} bank questions seen">{{ st.seen }}/{{ st.bank }}</progress></li>{% endif %}{% endfor %}</ul>
+{% else %}<p class="muted">No bank questions available.</p>{% endif %}
+<h3>Practice review backlog</h3><p>{{ dash.backlog.total }} distinct bank questions encountered in practice but never answered correctly in practice.</p><p class="muted">Backlog-specific filter is unavailable; ordinary practice does not target this queue.</p>
+</section>
+{% if m.completed >= progress.comparison_mocks %}
+<section class="analytics-card analytics-pace" aria-labelledby="pace-title">
+<h2 id="pace-title">Your pace</h2>
+<p>Observed qualifying mock exam scores · {{ dash.target_pct|int }}% study target, not a prediction.</p>
+{% if dash.pace %}<p class="{% if dash.pace.days_left < progress.exam_soon_days %}analytics-exam-soon{% else %}muted{% endif %}">Exam {{ dash.pace.exam_ts|date_fmt }} · {{ dash.pace.days_left }} days left.</p>{% endif %}
+<svg viewBox="0 0 600 200" role="img" aria-labelledby="mock-chart-title mock-chart-desc">
+<title id="mock-chart-title">Qualifying mock exam scores</title><desc id="mock-chart-desc">Oldest to newest. Scores use the full {{ progress.mock_total }}-question denominator. Dashed line is the {{ dash.target_pct|int }}% study target.</desc>
+<line x1="25" x2="575" y1="{{ 165 - dash.target_pct * 1.4 }}" y2="{{ 165 - dash.target_pct * 1.4 }}" class="analytics-target"/>
+<polyline class="analytics-score-line" points="{% for t in m.trend %}{{ 25 + loop.index0 * 550 / (m.trend|length - 1) }},{{ 165 - (t.pct or 0) * 1.4 }} {% endfor %}"/>
+{% for t in m.trend %}<circle cx="{{ 25 + loop.index0 * 550 / (m.trend|length - 1) }}" cy="{{ 165 - (t.pct or 0) * 1.4 }}" r="5"><title>{{ t.submitted_at|date_fmt }}: {{ t.score }}/{{ progress.mock_total }} ({{ t.pct }}%); {{ t.answered }}/{{ progress.mock_total }} answered</title></circle><text class="analytics-chart-date" x="{{ 25 + loop.index0 * 550 / (m.trend|length - 1) }}" y="192" text-anchor="{% if loop.first %}start{% elif loop.last %}end{% else %}middle{% endif %}">{{ t.submitted_at|date_fmt }}</text>{% endfor %}
+</svg>
+<details><summary>View mock exam scores as a table</summary><table><thead><tr><th>Date</th><th>Score</th><th>Answered</th></tr></thead><tbody>{% for t in m.trend %}<tr><td>{{ t.submitted_at|date_fmt }}</td><td>{{ t.score }}/{{ progress.mock_total }} ({{ t.pct }}%)</td><td>{{ t.answered }}/{{ progress.mock_total }}</td></tr>{% endfor %}</tbody></table></details>
+<p class="muted">This chart compares recorded scores; it does not estimate weeks to target.</p>
+</section>
+{% endif %}
+<section class="analytics-notes muted" aria-labelledby="analytics-notes-title"><h2 id="analytics-notes-title">About these statistics</h2><p>Practice and breakdown accuracy use answered questions only; skips are counted separately. Full mock exam scores use correct/{{ progress.mock_total }}, including unanswered allocation. {{ m.degenerate }} early submit(s) excluded · {{ m.abandoned }} abandoned. These are deterministic statistics — no diagnosis, prediction, or legal advice.</p></section>
+</div>
+{% endblock %}

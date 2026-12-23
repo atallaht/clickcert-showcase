@@ -1,0 +1,22 @@
+# Keep all content exports and local runtime state out of Git.
+banks/
+fixtures/
+sources/
+data/
+backups/
+qa/
+.env
+.env.*
+*.key
+*.pem
+*.sqlite*
+*.db
+*.db-*
+*.pdf
+*.zip
+*.bak
+
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store

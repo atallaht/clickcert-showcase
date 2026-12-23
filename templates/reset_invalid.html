@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Reset link expired — ClickCert</title>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}"></head>
+<body>
+{% if staging %}
+<link rel="stylesheet" href="{{ url_for('static', filename='staging.css') }}?v=3">
+<div class="staging-banner staging-banner--{{ staging_status }}" role="note">
+  <span class="staging-dot" aria-hidden="true"></span>
+  {{ staging_status_label }} &middot; {{ staging_version }} &middot; DB snapshot {{ staging_snapshot or 'Unknown' }}
+</div>
+{% endif %}
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="hero-bg">
+  <svg class="blob blob-a" viewBox="0 0 600 600" aria-hidden="true" focusable="false">
+    <path fill="currentColor" d="M447 118c52 45 79 118 62 179-17 62-77 113-143 130-65 18-136 3-186-38-49-41-76-108-64-170 11-61 60-117 122-140 62-24 137-13 209 39z"/>
+  </svg>
+  <svg class="blob blob-b" viewBox="0 0 600 600" aria-hidden="true" focusable="false">
+    <path fill="currentColor" d="M300 60c88 0 168 62 194 142 26 79-4 175-66 232-62 56-157 72-233 42-77-31-134-108-138-190-4-83 44-162 112-204 42-26 89-32 131-22z"/>
+  </svg>
+
+  <header class="top">
+    <a class="logo logo-lockup" href="{{ url_for('index') }}"><img class="logo-mark" src="{{ url_for('static', filename='logo-mark.svg') }}" alt="" aria-hidden="true"><span class="logo-word">ClickCert</span></a>
+    <a class="top-link" href="{{ url_for('login') }}">← Back to sign in</a>
+  </header>
+
+  <main id="main" class="auth-card">
+    <p class="eyebrow">Link expired</p>
+    <h1>This reset link isn't valid</h1>
+    <p class="lede">Reset links work once and expire after one hour.
+      Request a fresh one and you'll be back in a minute.</p>
+    <form method="get" action="{{ url_for('forgot_password') }}">
+      <button type="submit" class="primary">Request a new link</button>
+    </form>
+  </main>
+</div>
+
+<footer class="foot">
+  <p>Study aid for the California LCSW Law &amp; Ethics exam. Not affiliated with the BBS, Pearson VUE, NASW, or ASWB. Not legal advice.</p>
+</footer>
+</body>
+</html>

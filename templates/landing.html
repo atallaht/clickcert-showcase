@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClickCert — LCSW Law &amp; Ethics Exam Prep</title>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=3">
+<meta name="description" content="Prepare for the California LCSW Law & Ethics exam with focused practice, answer explanations, and 75-question timed mock exams. Start free or choose one-time paid access.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='landing.css') }}">
+<noscript><style>.reveal { opacity: 1; transform: none; } .demo-actions { display: none; }</style></noscript>
+
+</head>
+<body>
+{% if staging %}
+<link rel="stylesheet" href="{{ url_for('static', filename='staging.css') }}?v=3">
+<div class="staging-banner staging-banner--{{ staging_status }}" role="note">
+  <span class="staging-dot" aria-hidden="true"></span>
+  {{ staging_status_label }} &middot; {{ staging_version }} &middot; DB snapshot {{ staging_snapshot or 'Unknown' }}
+</div>
+{% endif %}
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="modal-backdrop" id="disabled-modal" {% if account_disabled %}aria-hidden="false"{% else %}hidden aria-hidden="true"{% endif %}>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="disabled-title">
+    <button type="button" class="modal-close" id="disabled-close" aria-label="Close">&times;</button>
+    <h2 id="disabled-title">Account disabled</h2>
+    <p>Cannot log in because your account is disabled. Please email
+    <a href="mailto:support@clickcert.org">support@clickcert.org</a>
+    for further assistance.</p>
+  </div>
+</div>
+{% if account_disabled %}
+<script>
+(function () {
+  var m = document.getElementById("disabled-modal");
+  function close() { m.hidden = true; m.setAttribute("aria-hidden", "true");
+    window.location.href = "{{ url_for('index') }}"; }
+  var c = document.getElementById("disabled-close");
+  if (c) { c.focus(); c.addEventListener("click", close); }
+  m.addEventListener("click", function (e) { if (e.target === m) close(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !m.hidden) close();
+  });
+})();
+</script>
+{% endif %}
+
+<header class="nav" id="site-nav">
+  <div class="nav-inner">
+    <a class="logo logo-lockup" href="./"><img class="logo-mark" src="{{ url_for('static', filename='logo-mark.svg') }}" alt="" aria-hidden="true"><span class="logo-word">ClickCert</span></a>
+    <nav class="nav-links" aria-label="Page sections">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="signin" href="{{ url_for('login') }}">Sign in</a>
+      <a class="btn btn-primary" href="{{ url_for('register') }}">Get started</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ hero ============ -->
+  <section class="hero" aria-labelledby="hero-title">
+    <svg class="blob blob-a" viewBox="0 0 600 600" aria-hidden="true" focusable="false">
+      <path fill="currentColor" d="M447 118c52 45 79 118 62 179-17 62-77 113-143 130-65 18-136 3-186-38-49-41-76-108-64-170 11-61 60-117 122-140 62-24 137-13 209 39z"/>
+    </svg>
+    <svg class="blob blob-b" viewBox="0 0 600 600" aria-hidden="true" focusable="false">
+      <path fill="currentColor" d="M300 60c88 0 168 62 194 142 26 79-4 175-66 232-62 56-157 72-233 42-77-31-134-108-138-190-4-83 44-162 112-204 42-26 89-32 131-22z"/>
+    </svg>
+    <div class="hero-inner">
+      <div class="hero-copy reveal">
+        <p class="eyebrow">California LCSW · Law &amp; Ethics</p>
+        <h1 id="hero-title">Practice for the California LCSW Law &amp; Ethics exam <em>with a plan.</em></h1>
+        <p class="sub">Work through realistic scenarios, understand why an answer is correct,
+           and use your results to focus your next study session. Start with
+           untimed practice or try a full-length mock exam.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary btn-lg" href="{{ url_for('register') }}">Get started free</a>
+          <a class="link-arrow" href="#how">See how it works
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </a>
+        </div>
+        <p class="hero-note">Start free · Upgrade when you’re ready</p>
+      </div>
+      <div class="hero-visual reveal">
+        <div class="mock-card" id="landing-demo" data-question-id="{{ demo.id }}" data-correct="{{ demo.correct }}">
+          <div class="mock-card-top"><span class="mock-pill">Try a practice question</span><span class="mock-count">Live demo</span></div>
+          <p class="demo-note">No account needed · Your answer is not saved</p>
+          <div class="demo-content">
+          <div class="demo-context" id="demo-context">
+          <form id="demo-form">
+            <fieldset class="demo-question" aria-describedby="demo-note">
+              <legend class="demo-legend">Sample practice question</legend>
+              <p class="mock-q" id="demo-stem">{{ demo.stem }}</p>
+              {% for letter, option in demo.options.items() %}
+              <label class="mock-opt demo-option" data-letter="{{ letter }}" for="demo-choice-{{ letter }}">
+                <input type="radio" id="demo-choice-{{ letter }}" name="demo-choice" value="{{ letter }}">
+                <span class="demo-option-text"><b>{{ letter }}</b> {{ option }}</span>
+                <span class="demo-mark" aria-hidden="true"></span>
+              </label>
+              {% endfor %}
+            </fieldset>
+          </form>
+          <p class="demo-status" id="demo-status" role="status" aria-live="polite" aria-atomic="true"></p>
+          </div>
+          <div class="demo-feedback" id="demo-feedback" hidden>
+              <h2 id="demo-explanation-title" tabindex="-1">Why this answer is correct</h2>
+              <p>{{ demo.rationale }}</p>
+              <p class="mock-cite">Source: {{ demo.source_reference }}</p>
+          </div>
+          </div>
+          <div class="demo-actions">
+            <button class="btn btn-primary" type="submit" form="demo-form" id="demo-submit" disabled>Submit answer</button>
+            <button class="btn btn-primary" type="button" id="demo-read" aria-controls="demo-feedback" aria-expanded="false" hidden>Read explanation</button>
+            <button class="btn btn-outline" type="button" id="demo-review" aria-controls="demo-context" aria-expanded="false" hidden>Review question</button>
+            <button class="btn btn-primary" type="button" id="demo-overview" hidden>Back to overview</button>
+            <button class="btn btn-outline" type="button" id="demo-reset" hidden>Try again</button>
+          </div>
+          <noscript><p class="demo-note">Correct answer: {{ demo.correct }}. {{ demo.rationale }}</p><p class="mock-cite">Source: {{ demo.source_reference }}</p></noscript>
+          <p class="demo-note" id="demo-note">One real question from the ClickCert bank. Sign up to save your progress.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ proof bar ============ -->
+  <section class="proof reveal" aria-label="What is inside">
+    <p class="proof-label">At a glance</p>
+    <div class="proof-row">
+      {% if bank_count %}<div class="proof-item"><span class="proof-num">{{ bank_count }}</span><span>original questions</span></div>{% endif %}
+      <div class="proof-item"><span class="proof-num">6</span><span>official content sections</span></div>
+      <div class="proof-item"><span class="proof-num">75</span><span>items per timed mock exam</span></div>
+      <div class="proof-item"><span class="proof-num">100%</span><span>answers with citations</span></div>
+    </div>
+  </section>
+
+  <!-- ============ features ============ -->
+  <section id="features" class="section reveal" aria-labelledby="features-title">
+    <p class="eyebrow">Features</p>
+    <h2 id="features-title">Study tools for each part of your preparation</h2>
+    <div class="grid-3">
+      <article class="card"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M17 2v6h6M3 12a9 9 0 0 1 15-6.7L21 8M21 12a9 9 0 0 1-15 6.7L3 16"/></svg></span>
+        <h3>Choose what to study</h3>
+        <p>Practice the whole bank, focus on law or ethics, or choose one of six content sections.</p></article>
+      <article class="card"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 9v4l2.5 2.5M9 2h6"/></svg></span>
+        <h3>Full-length timed mock exams</h3>
+        <p>Work through 75 questions in 90 minutes to practice pacing. Review your answers and explanations after you finish.</p></article>
+      <article class="card"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 20V10m6 10V4m6 16v-7"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M2 20h20"/></svg></span>
+        <h3>See where you need more practice</h3>
+        <p>Compare your results across sections and topics to decide where to spend more study time.</p></article>
+      <article class="card"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 19V6a2 2 0 0 1 2-2h9l5 5v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M14 4v5h5"/></svg></span>
+        <h3>Understand the answer</h3>
+        <p>Read an explanation after each practice answer, with a citation to the law, regulation, or ethics standard it tests.</p></article>
+      <article class="card"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3Z"/></svg></span>
+        <h3>Get a review starting point</h3>
+        <p>Study suggestions point to areas where you have missed questions, once you have answered enough to show a pattern.</p></article>
+      <article class="card"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span>
+        <h3>Keep track of your progress</h3>
+        <p>Your account saves your practice history and mock exam results, so you can compare sessions as you study.</p></article>
+    </div>
+  </section>
+
+  <!-- ============ how it works ============ -->
+  <section id="how" class="section reveal" aria-labelledby="how-title">
+    <p class="eyebrow">How it works</p>
+    <h2 id="how-title">Start with a short practice session</h2>
+    <ol class="steps">
+      <li class="step"><span class="step-n" aria-hidden="true">1</span>
+        <h3>Create a free account</h3>
+        <p>Sign up to save your practice and explore analytics. Choose Paid for the full question bank and mock exams.</p></li>
+      <li class="step"><span class="step-n" aria-hidden="true">2</span>
+        <h3>Choose a section and practice</h3>
+        <p>Answer at your own pace and read the feedback before moving on. Use the source citation when you want to study the rule in more detail.</p></li>
+      <li class="step"><span class="step-n" aria-hidden="true">3</span>
+        <h3>Check your pacing with a mock exam</h3>
+        <p>When you have 90 minutes available, take a timed mock exam. Use the results to choose sections to revisit in practice.</p></li>
+    </ol>
+  </section>
+
+  <!-- ============ showcase ============ -->
+  <section id="bank" class="section reveal" aria-labelledby="bank-title">
+    <p class="eyebrow">Study coverage</p>
+    <h2 id="bank-title">Focused on California law and professional ethics</h2>
+    {% if bank_count %}<p class="section-sub">The {{ bank_count }} original questions cover all six sections of the California LCSW Law &amp; Ethics outline. Explanations reference BBS statutes and regulations and the NASW Code of Ethics. This is a focused practice resource, not a course for the ASWB Clinical exam.</p>{% endif %}
+    <div class="showcase">
+      <div class="show-card">
+        <p class="show-label">Illustrative study plan</p>
+        <p class="show-q"><b>Practice:</b> Choose a content section.</p>
+        <p class="show-q"><b>Read:</b> Understand a missed answer.</p>
+        <p class="show-q"><b>Mock exam:</b> Set aside 90 minutes.</p>
+        <p class="show-q"><b>Review:</b> Choose your next focus.</p>
+        <p class="show-foot">A suggested routine, not a required schedule. Study at your own pace.</p>
+      </div>
+      <div class="show-card">
+        <p class="show-label">What to review next</p>
+        <p class="show-q"><b>After a missed question:</b> Read the explanation, check the cited rule, then return to that section in practice.</p>
+        <p class="show-cite">Practice and mock exams use the same question bank. Repeated questions can help you review, but recognizing an answer is not the same as understanding the rule.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ pricing ============ -->
+  <section id="pricing" class="section reveal" aria-labelledby="pricing-title">
+    <p class="eyebrow">Pricing</p>
+    <h2 id="pricing-title">Start free. Go further with Paid.</h2>
+    <p class="section-sub">Find your focus with Free, or get the complete study toolkit with one payment.</p>
+    <div class="pricing-grid">
+      <article class="price-card" aria-label="Free plan">
+        <div class="plan-top"><p class="plan-label">Find your focus</p></div>
+        <div class="price-main"><span class="price-big">$0</span><span class="price-term">to get started</span></div>
+        <p class="plan-intro">Try ClickCert and see where to spend your study time.</p>
+        <ul class="check-list">
+          <li>Limited access to practice questions</li>
+          <li>Gauge your readiness</li>
+          <li>Identify areas that need more practice</li>
+        </ul>
+        <div class="plan-cta">
+          <p class="price-note">No credit card required.</p>
+          <a class="btn btn-outline btn-lg" href="{{ url_for('register') }}">Get started free</a>
+        </div>
+      </article>
+      <article class="price-card price-card-paid" aria-label="Paid plan">
+        <div class="plan-top"><p class="plan-label">The complete toolkit</p><span class="promotion-label">Limited promotion</span></div>
+        <div class="price-main"><span class="price-amounts"><del class="price-original">$49</del><span class="price-big">$29</span></span><span class="price-term">one-time</span></div>
+        <p class="plan-intro">Build a complete study routine with every question and mock exam.</p>
+        <ul class="check-list">
+          <li>Full question bank access</li>
+          <li>Unlimited practice with cited explanations</li>
+          <li>Timed mock exams with full answer review</li>
+          <li>Full analytics view and saved study history</li>
+        </ul>
+        <div class="plan-cta">
+          <p class="price-note">One payment. No subscription or auto-renewal.</p>
+          <a class="btn btn-primary btn-lg" href="{{ url_for('purchase') }}">Get full access</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section id="faq" class="section reveal" aria-labelledby="faq-title">
+    <p class="eyebrow">FAQ</p>
+    <h2 id="faq-title">Before you get started</h2>
+    <div class="faq">
+      <div class="faq-item"><h3><button class="faq-q" id="faq-q1" aria-expanded="false" aria-controls="faq-a1">Which exam is ClickCert for?<span class="chev" aria-hidden="true"></span></button></h3>
+        <div class="faq-a" id="faq-a1" role="region" aria-labelledby="faq-q1"><div class="faq-a-in"><p>ClickCert is for the California LCSW Law &amp; Ethics exam. It does not prepare you for the ASWB Clinical exam or other states' licensing exams. It is an independent study aid, not an official exam provider.</p></div></div></div>
+      <div class="faq-item"><h3><button class="faq-q" id="faq-q2" aria-expanded="false" aria-controls="faq-a2">Are the questions real exam questions?<span class="chev" aria-hidden="true"></span></button></h3>
+        <div class="faq-a" id="faq-a2" role="region" aria-labelledby="faq-q2"><div class="faq-a-in"><p>No. These are original study questions, not confidential exam items. Mock exams draw from the same question bank as practice, so you may encounter questions you have already seen.</p></div></div></div>
+      <div class="faq-item"><h3><button class="faq-q" id="faq-q3" aria-expanded="false" aria-controls="faq-a3">Can ClickCert replace all of my exam prep?<span class="chev" aria-hidden="true"></span></button></h3>
+        <div class="faq-a" id="faq-a3" role="region" aria-labelledby="faq-q3"><div class="faq-a-in"><p>Use it alongside the official exam outline and source materials. It offers question practice and feedback, not a full instructional course. Mock exam scores cannot predict or guarantee a result on the licensing exam. Explanations are for study, not legal advice.</p></div></div></div>
+      <div class="faq-item"><h3><button class="faq-q" id="faq-q4" aria-expanded="false" aria-controls="faq-a4">How are mock exams scored?<span class="chev" aria-hidden="true"></span></button></h3>
+        <div class="faq-a" id="faq-a4" role="region" aria-labelledby="faq-q4"><div class="faq-a-in"><p>Your mock exam score counts correct answers out of all 75 questions; unanswered questions count as incorrect. You can review each answer and your results by section. It is a practice score, not an official pass/fail result or a prediction of your exam outcome.</p></div></div></div>
+      <div class="faq-item"><h3><button class="faq-q" id="faq-q5" aria-expanded="false" aria-controls="faq-a5">Where can I review the privacy details?<span class="chev" aria-hidden="true"></span></button></h3>
+        <div class="faq-a" id="faq-a5" role="region" aria-labelledby="faq-q5"><div class="faq-a-in"><p>Read the <a href="{{ url_for('privacy') }}">Privacy Policy</a> for details about account information, saved study history, usage analytics, and your data choices. The <a href="{{ url_for('terms') }}">Terms of Use</a> explain the conditions for using ClickCert.</p></div></div></div>
+      <div class="faq-item"><h3><button class="faq-q" id="faq-q6" aria-expanded="false" aria-controls="faq-a6">Does it work on a phone?<span class="chev" aria-hidden="true"></span></button></h3>
+        <div class="faq-a" id="faq-a6" role="region" aria-labelledby="faq-q6"><div class="faq-a-in"><p>Yes. Use ClickCert in your browser on a phone, tablet, or computer. Sign in to the same account to access your saved study history on another device.</p></div></div></div>
+      <div class="faq-item"><h3><button class="faq-q" id="faq-q7" aria-expanded="false" aria-controls="faq-a7">Can I pause a mock exam?<span class="chev" aria-hidden="true"></span></button></h3>
+        <div class="faq-a" id="faq-a7" role="region" aria-labelledby="faq-q7"><div class="faq-a-in"><p>No. The 90-minute countdown continues if you leave the exam. Choose untimed practice when you need a study session you can fit around interruptions.</p></div></div></div>
+    </div>
+  </section>
+
+  <!-- ============ final CTA ============ -->
+  <section class="cta-dark reveal" aria-labelledby="cta-title">
+    <svg class="blob blob-c" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path fill="currentColor" d="M300 40c95 0 180 70 205 155 26 84-9 180-75 233-66 52-163 62-238 24C117 414 65 328 72 243 79 156 143 76 221 50c26-9 53-12 79-10z"/></svg>
+    <div class="cta-dark-inner">
+      <h2 id="cta-title">Make your next study session more focused.</h2>
+      <p class="sub">Start with a section you want to review. Your practice history will help you decide what to work on next.</p>
+      <div class="cta-row cta-row-center">
+        <a class="btn btn-light btn-lg" href="{{ url_for('register') }}">Sign up</a>
+        <a class="btn btn-ghost btn-lg" href="{{ url_for('login') }}">Log in</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <p class="logo logo-lockup"><img class="logo-mark" src="{{ url_for('static', filename='logo-mark.svg') }}" alt="" aria-hidden="true"><span class="logo-word">ClickCert</span></p>
+      <p class="foot-tag">A study aid for the California LCSW Law &amp; Ethics exam.</p>
+    </div>
+    <nav class="foot-col" aria-label="Product">
+      <h3>Product</h3>
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <nav class="foot-col" aria-label="Account">
+      <h3>Account</h3>
+      <a href="{{ url_for('register') }}">Sign up</a>
+      <a href="{{ url_for('login') }}">Log in</a>
+    </nav>
+    <div class="foot-col" aria-label="The fine print">
+      <h3>Fine print</h3>
+      <p>Not affiliated with the BBS, Pearson VUE, NASW, or ASWB. Not legal advice. Study aid only — questions are original and independently written.</p>
+      <a href="{{ url_for('terms') }}">Terms of Use</a>
+      <a href="{{ url_for('privacy') }}">Privacy Policy</a>
+    </div>
+  </div>
+  <div class="foot-legal"><p>© 2026 ClickCert. All rights reserved. <a href="{{ url_for('terms') }}">Terms</a> · <a href="{{ url_for('privacy') }}">Privacy</a></p></div>
+</footer>
+
+<script src="{{ url_for('static', filename='landing.js') }}"></script>
+<script src="{{ url_for('static', filename='landing-demo.js') }}"></script>
+
+</body>
+</html>

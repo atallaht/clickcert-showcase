@@ -1,0 +1,32 @@
+<dialog id="source-reader" class="source-reader" role="dialog" aria-modal="true"
+        aria-labelledby="source-title" aria-describedby="source-citation source-location"
+        data-pdfjs-base="{{ url_for('static', filename='vendor/pdfjs/6.4.299/') }}" hidden>
+  <header class="source-heading">
+    <h2 id="source-title">Source reference</h2>
+    <button type="button" id="source-close" aria-label="Close source reference"><span class="source-action-glyph" aria-hidden="true">&times;</span><svg class="source-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </header>
+  <p id="source-citation" class="source-citation"></p>
+  <p id="source-location" class="source-location"></p>
+  <div class="source-toolbar" role="group" aria-label="PDF controls">
+    <div class="source-page-controls">
+      <button type="button" id="source-previous" aria-label="Previous PDF page" disabled><span class="source-action-glyph" aria-hidden="true">&lsaquo;</span><svg class="source-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <label for="source-page">PDF page</label>
+      <input id="source-page" type="number" min="1" step="1" value="1" aria-label="PDF page" disabled>
+      <span id="source-page-total"></span>
+      <button type="button" id="source-next" aria-label="Next PDF page" disabled><span class="source-action-glyph" aria-hidden="true">&rsaquo;</span><svg class="source-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="source-zoom-controls">
+      <button type="button" id="source-zoom-out" aria-label="Zoom out" disabled><span class="source-action-glyph" aria-hidden="true">&minus;</span><svg class="source-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/></svg></button>
+      <output id="source-zoom" aria-label="PDF zoom"></output>
+      <button type="button" id="source-zoom-in" aria-label="Zoom in" disabled><span class="source-action-glyph" aria-hidden="true">+</span><svg class="source-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5v14"/></svg></button>
+      <button type="button" id="source-fit" disabled>Fit width</button>
+    </div>
+    <a id="source-download" class="button" download>Download original</a>
+  </div>
+  <p id="source-status" role="status" aria-live="polite"></p>
+  <p id="source-error" class="source-error" role="alert" hidden></p>
+  <button type="button" id="source-retry" hidden>Try again</button>
+  <div id="source-viewport" class="source-viewport" aria-busy="false" tabindex="0" aria-label="PDF page">
+    <canvas id="source-canvas" role="img" aria-label="Original PDF page" hidden></canvas>
+  </div>
+</dialog>

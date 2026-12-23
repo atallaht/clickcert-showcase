@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create your account — ClickCert</title>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
+</head>
+<body>
+{% if staging %}
+<link rel="stylesheet" href="{{ url_for('static', filename='staging.css') }}?v=3">
+<div class="staging-banner staging-banner--{{ staging_status }}" role="note">
+  <span class="staging-dot" aria-hidden="true"></span>
+  {{ staging_status_label }} &middot; {{ staging_version }} &middot; DB snapshot {{ staging_snapshot or 'Unknown' }}
+</div>
+{% endif %}
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="hero-bg">
+  <svg class="blob blob-a" viewBox="0 0 600 600" aria-hidden="true" focusable="false">
+    <path fill="currentColor" d="M447 118c52 45 79 118 62 179-17 62-77 113-143 130-65 18-136 3-186-38-49-41-76-108-64-170 11-61 60-117 122-140 62-24 137-13 209 39z"/>
+  </svg>
+  <svg class="blob blob-b" viewBox="0 0 600 600" aria-hidden="true" focusable="false">
+    <path fill="currentColor" d="M300 60c88 0 168 62 194 142 26 79-4 175-66 232-62 56-157 72-233 42-77-31-134-108-138-190-4-83 44-162 112-204 42-26 89-32 131-22z"/>
+  </svg>
+
+  <header class="top">
+    <a class="logo logo-lockup" href="{{ url_for('index') }}"><img class="logo-mark" src="{{ url_for('static', filename='logo-mark.svg') }}" alt="" aria-hidden="true"><span class="logo-word">ClickCert</span></a>
+    <a class="top-link" href="{{ url_for('index') }}">← Back to home</a>
+  </header>
+
+  <main id="main" class="auth-card">
+    <p class="eyebrow">Free while in beta</p>
+    <h1>Create your account</h1>
+    <p class="lede">Start with cited practice questions in under a minute.</p>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" action="{{ url_for('register') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="name-row">
+        <div>
+          <label for="first_name">First name</label>
+          <input type="text" id="first_name" name="first_name" required maxlength="100"
+                 autocomplete="given-name" value="{{ values.first_name if values else '' }}">
+        </div>
+        <div>
+          <label for="last_name">Last name</label>
+          <input type="text" id="last_name" name="last_name" required maxlength="100"
+                 autocomplete="family-name" value="{{ values.last_name if values else '' }}">
+        </div>
+      </div>
+
+      <label for="email">Email address</label>
+      <input type="email" id="email" name="email" required autocomplete="email"
+             value="{{ values.email if values else '' }}"
+             aria-describedby="email-help">
+      <p class="hint" id="email-help">Used as your sign-in ID and to identify your profile. Never logged or shared.</p>
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required
+             minlength="8" autocomplete="new-password"
+             aria-describedby="pw-help">
+      <p class="hint" id="pw-help">At least 8 characters, with at least two of: uppercase letters, lowercase letters, numbers.</p>
+
+      <label for="password2">Re-enter Password</label>
+      <input type="password" id="password2" name="password2" required
+             minlength="8" autocomplete="new-password">
+
+      <label for="how_heard">How did you hear about us?</label>
+      <input type="text" id="how_heard" name="how_heard" maxlength="200"
+             value="{{ values.how_heard if values else '' }}">
+      <p class="hint">Optional.</p>
+
+      <button type="submit" class="primary">Sign up</button>
+    </form>
+    <p class="switch">By creating an account, you agree to our
+      <a href="{{ url_for('terms') }}" target="_blank" rel="noopener">Terms of Use</a>
+      and <a href="{{ url_for('privacy') }}" target="_blank" rel="noopener">Privacy Policy</a>.</p>
+    <p class="switch">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+  </main>
+</div>
+
+<footer class="foot">
+  <p>Study aid for the California LCSW Law &amp; Ethics exam. Not affiliated with the BBS, Pearson VUE, NASW, or ASWB. Not legal advice.</p>
+</footer>
+</body>
+</html>

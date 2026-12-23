@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}Settings — ClickCert{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+
+<div class="settings-tabs" role="tablist" aria-label="Settings sections"
+     data-initial-tab="{{ 'subscription' if (promo_redeemed or promo_error) else ('reset' if (reset_done or delete_done or reset_error or delete_error) else '') }}">
+  <button type="button" class="tab" role="tab" id="tab-practice"
+          aria-controls="panel-practice" aria-selected="true">Practice</button>
+  <button type="button" class="tab" role="tab" id="tab-subscription"
+          aria-controls="panel-subscription" aria-selected="false">Subscription</button>
+  <button type="button" class="tab" role="tab" id="tab-reset"
+          aria-controls="panel-reset" aria-selected="false">Reset</button>
+</div>
+
+<div class="settings-tabpanel" id="panel-practice" role="tabpanel"
+     aria-labelledby="tab-practice">
+  {% if exam_error %}<p class="error" role="alert">{{ exam_error }}</p>{% endif %}
+  <div class="card">
+    <h2>Practice preferences</h2>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="prefs">
+      <div class="field">
+        <label for="default_filter">Default practice filter</label>
+        <select id="default_filter" name="default_filter">
+          {% set opts = [('all','All topics'),('Law','Law'),('Ethics','Ethics')] %}
+          {% for val, lab in opts %}<option value="{{ val }}" {% if prefs and prefs['default_filter'] == val %}selected{% endif %}>{{ lab }}</option>{% endfor %}
+          {% if SECTIONS %}{% for s in SECTIONS %}<option value="{{ s }}" {% if prefs and prefs['default_filter'] == s %}selected{% endif %}>{{ SECTION_NAMES[s] }}</option>{% endfor %}{% endif %}
+        </select>
+      </div>
+      <div class="field checkbox">
+        <input type="checkbox" id="rationale_collapsed" name="rationale_collapsed"
+               {% if not prefs or prefs['rationale_collapsed'] %}checked{% endif %}>
+        <label for="rationale_collapsed">Start rationale collapsed after each answer (recommended)</label>
+      </div>
+      <button type="submit" class="primary">Save preferences</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Exam date</h2>
+    <p class="muted">Optional — powers the countdown pill on your dashboard.</p>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="prefs">
+      <input type="hidden" name="default_filter" value="{{ prefs['default_filter'] if prefs else 'all' }}">
+      <input type="hidden" name="rationale_collapsed" value="on"
+             {% if prefs and not prefs['rationale_collapsed'] %}disabled{% endif %}>
+      <div class="field">
+        <label for="exam_date">Exam date</label>
+        <input type="date" id="exam_date" name="exam_date"
+               value="{{ prefs['exam_date']|date_fmt if prefs else '' }}">
+        <p class="hint">Leave blank to clear.</p>
+      </div>
+      <button type="submit" class="primary">Save exam date</button>
+    </form>
+  </div>
+</div>
+
+<div class="settings-tabpanel" id="panel-subscription" role="tabpanel"
+     aria-labelledby="tab-subscription">
+  {% if verification_block %}
+  <div class="notice bad" role="alert" data-testid="checkout-blocked">
+    Purchase blocked: verify your email address before purchasing a
+    subscription. Open the verification link sent to your address, or request
+    a new one on your Profile page.
+  </div>
+  {% endif %}
+  <div class="card status-band">
+    <div>
+      <h2>Subscription status</h2>
+      {% if subscription_active %}
+      <p class="status-sub">Your account has Active Subscription status.</p>
+      {% else %}
+      <p class="status-sub">Your account has Inactive Subscription status.
+        Full access is a one-time purchase — no subscription, no auto-renewal.</p>
+      {% endif %}
+    </div>
+    {% if subscription_active %}<span id="status-pill" class="status-pill sub-pill-active status-pill-lg">Active</span>
+    {% else %}<span id="status-pill" class="status-pill sub-pill-inactive status-pill-lg">Inactive</span>{% endif %}
+  </div>
+
+  {% if has_access %}
+  <div class="card">
+    {% if promo_redeemed %}
+    <div class="notice ok" role="status">Promo code {{ promo_redeemed }} redeemed —
+      your Subscription is now Active. No additional purchase is needed.</div>
+    {% else %}
+    <div class="notice ok" role="status">
+      Your account already has Active status or a confirmed purchase. No additional purchase is needed.
+    </div>
+    {% endif %}
+    {% if promo_error %}<div class="notice warn" role="alert">{{ promo_error }}</div>{% endif %}
+    <p class="muted">You can still open the <a href="{{ url_for('home') }}">dashboard</a> and start a mock exam.</p>
+  </div>
+  {% else %}
+  <div class="card">
+    <h2>Payment</h2>
+    <p class="muted">One-time payment. No subscription, no auto-renewal.</p>
+    {% if not email_verified %}
+    <div class="notice warn verify-note" id="verify-before-purchase" role="alert">
+      <p class="verify-note-title">Verify your email address before purchasing a subscription.</p>
+      <p class="muted">Your account's current email address is not verified yet. Open
+        the verification link sent to it, or request a new one from your
+        Profile page.</p>
+      <div class="btnrow">
+        <a class="go-profile-btn" id="goto-profile-btn"
+           href="{{ url_for('profile') }}">Go to Profile</a>
+      </div>
+    </div>
+    {% endif %}
+    {% if price_cents is not none %}
+    <p class="price-line"><span class="price-due">${{ '%.2f'|format(price_cents / 100) }}</span>
+      <span class="price-term">USD — one-time</span></p>
+    <p class="price-note">Balance due today: <strong>${{ '%.2f'|format(price_cents / 100) }} USD</strong></p>
+    {% endif %}
+    <div class="btnrow">
+      <form method="post" action="{{ url_for('checkout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if not email_verified %}
+        <button type="submit" class="primary" id="checkout-btn"
+                disabled aria-disabled="true"
+                aria-describedby="verify-before-purchase">Continue to secure payment</button>
+        {% else %}
+        <button type="submit" class="primary" id="checkout-btn">Continue to secure payment</button>
+        {% endif %}
+      </form>
+    </div>
+    <p class="hint">You will be taken to Stripe to pay securely. ClickCert never sees or stores your card details.</p>
+  </div>
+
+  <div class="card">
+    <h2>Promotional code</h2>
+    {% if promo_error %}<div class="notice warn" role="alert">{{ promo_error }}</div>{% endif %}
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="promo_redeem">
+      <div class="field">
+        <label for="promo-code">Promotional code</label>
+        <div class="promo-row">
+          <input type="text" id="promo-code" name="promo_code" maxlength="64"
+                 autocomplete="off" spellcheck="false">
+          <button type="submit" class="secondary">Apply</button>
+        </div>
+        <p class="hint">One-time-use codes change the balance due to $0.00.</p>
+      </div>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+<div class="settings-tabpanel" id="panel-reset" role="tabpanel"
+     aria-labelledby="tab-reset">
+  {% if reset_done %}<div class="notice ok" role="status">Practice progress reset for this email.</div>{% endif %}
+  {% if delete_done %}<div class="notice ok" role="status">All history for this profile deleted.</div>{% endif %}
+
+  <div class="card">
+    <h2>Reset practice progress</h2>
+    <p class="muted">Clears your submitted answers and skips for the current question bank.
+       Completed mock exam history is not affected. Recorded question views are retained
+       for unseen-first mock exam selection. This cannot be undone.</p>
+    {% if reset_error %}<p class="error" role="alert">{{ reset_error }}</p>{% endif %}
+    <form method="post" data-confirm="reset">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="reset_practice">
+      <label for="reset-confirm">Type RESET to confirm</label>
+      <input type="text" id="reset-confirm" name="confirm" autocomplete="off">
+      <div class="btnrow">
+        <button type="submit" class="danger" data-confirm="Type RESET to confirm clearing your practice progress. This cannot be undone.">Reset practice progress</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Delete exam history</h2>
+    <p class="muted">Permanently deletes every completed mock exam, its saved results, and all
+       practice events and recorded question views for this profile. This is separate from reset and requires typing your email.</p>
+    {% if delete_error %}<p class="error" role="alert">{{ delete_error }}</p>{% endif %}
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="delete_history">
+      <label for="confirm_email">Type your email ({{ profile_email }}) to confirm</label>
+      <input type="email" id="confirm_email" name="confirm_email" autocomplete="off">
+      <div class="btnrow">
+        <button type="submit" class="danger" data-confirm="Permanently delete ALL exams and practice history for this profile? This cannot be undone.">Delete all history</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='options.js') }}?v=2"></script>
+{% endblock %}

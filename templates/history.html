@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Exam History — ClickCert{% endblock %}
+{% block content %}
+<h1>Exam History</h1>
+<p class="muted">Completed mock exams for this profile. Abandoned (never submitted) attempts
+   are not listed as results{% if abandoned %} — {{ abandoned }} abandoned so far{% endif %}.</p>
+{% if attempts %}
+<table class="stats">
+  <tr><th>Completed</th><th>Practice score</th><th>Answered</th><th>Duration</th><th></th></tr>
+  {% for a in attempts %}
+  <tr>
+    <td>{{ a['submitted_at'] | int | datetime_fmt }}</td>
+    <td>{{ a['score'] }} / 75 ({{ ((a['score'] / 75) * 100) | round(1) }}%)</td>
+    <td>{{ a['answered'] }} answered · {{ 75 - a['answered'] }} unanswered</td>
+    <td>{{ fmt_duration(a['duration_s']) }}</td>
+    <td><a href="{{ url_for('results', attempt_id=a['id']) }}">View Results</a></td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p>No completed mock exams yet. <a href="{{ url_for('mock_home') }}">Start one</a> — or practice first.</p>
+{% endif %}
+{% endblock %}

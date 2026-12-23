@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Profile — ClickCert{% endblock %}
+{% block content %}
+<header class="home-header">
+  <p class="eyebrow">Your account</p>
+  <h1 class="home-title">{{ page_title }}</h1>
+</header>
+
+<div class="card profile-card">
+  <div class="avatar-row">
+    <div class="avatar-frame">
+      {% if has_avatar %}
+      <img class="avatar-img" src="{{ url_for('profile_avatar') }}" alt="Your profile photo">
+      {% else %}
+      <svg class="avatar-blank" viewBox="0 0 24 24" role="img" aria-label="No profile photo yet">
+        <circle cx="12" cy="9" r="3.6"/>
+        <path d="M5.5 19.5c1.7-3 4-4.6 6.5-4.6s4.8 1.6 6.5 4.6"/>
+      </svg>
+      {% endif %}
+      <label class="avatar-edit" title="Upload a photo">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span class="skip">Edit photo</span>
+      </label>
+    </div>
+    <div class="avatar-meta">
+      <p class="avatar-name">{{ (profile_row['first_name'] ~ ' ' ~ profile_row['last_name']) | trim or profile_row['email'] }}</p>
+      <p class="avatar-sub">{{ profile_row['email'] }}</p>
+    </div>
+  </div>
+
+  <form class="avatar-form" method="post" action="{{ url_for('profile') }}"
+        enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="avatar">
+    <input class="file-input" type="file" name="photo"
+           accept="image/png,image/jpeg,image/webp,image/gif" id="photo-input"
+           aria-labelledby="photo-trigger">
+    <button type="button" class="file-trigger" id="photo-trigger"
+            aria-label="Choose a photo to upload">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+      <span class="file-name placeholder" id="file-name">Choose a photo…</span>
+    </button>
+    <div class="btnrow">
+      <button type="submit" class="secondary" id="upload-btn" disabled>Upload photo</button>
+      {% if has_avatar %}<button type="submit" name="remove" value="1" class="danger">Remove</button>{% endif %}
+    </div>
+  </form>
+  {% if avatar_error %}<p class="error" role="alert">{{ avatar_error }}</p>{% endif %}
+</div>
+
+<div class="card">
+  <h2>Personal information</h2>
+  {% if profile_saved %}<p class="notice ok" role="status">Profile updated.</p>{% endif %}
+  {% if profile_error %}<p class="error" role="alert">{{ profile_error }}</p>{% endif %}
+  <form method="post" action="{{ url_for('profile') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="details">
+    <div class="name-row">
+      <div class="field">
+        <label for="first_name">First name</label>
+        <input id="first_name" name="first_name" type="text" maxlength="100"
+               value="{{ profile_row['first_name'] }}" autocomplete="given-name">
+      </div>
+      <div class="field">
+        <label for="last_name">Last name</label>
+        <input id="last_name" name="last_name" type="text" maxlength="100"
+               value="{{ profile_row['last_name'] }}" autocomplete="family-name">
+      </div>
+    </div>
+    <div class="field">
+      <label for="phone">Phone number</label>
+      <input id="phone" name="phone" type="tel" maxlength="32"
+             value="{{ profile_row['phone'] or '' }}" autocomplete="tel">
+    </div>
+    <div class="field" id="email-field">
+      <div class="verify-label-row">
+        <label for="email">Email address</label>
+        {% if email_verified %}
+        <span class="verify-pill verify-pill-ok" data-testid="email-verified" role="status">Verified</span>
+        {% else %}
+        <span class="verify-pill verify-pill-warn" data-testid="email-unverified" role="status">Unverified</span>
+        {% endif %}
+      </div>
+      <div class="verify-email-row">
+        <input id="email" name="email" type="email" maxlength="254"
+               value="{{ profile_row['email'] }}" autocomplete="email">
+        {% if not email_verified or pending_email %}
+        {# Native form ownership sends resend CSRF only, not unsaved details. #}
+        <button type="submit" form="resend-verification-form"
+                id="resend-verification-btn"
+                class="secondary verify-resend-btn">
+          Resend verification email
+        </button>
+        {% endif %}
+      </div>
+      <p class="hint">This is your sign-in ID.</p>
+      {% if pending_email %}
+      <p class="hint" data-testid="pending-email-note">
+        A change to <strong>{{ pending_email }}</strong> is waiting: open the
+        verification link sent to that address. This address stays your
+        sign-in ID until then.
+      </p>
+      {% endif %}
+
+      {% if email_verify_sent %}<p class="notice ok" role="status" data-testid="email-verify-sent">Verification email sent to {{ pending_email }} — check that inbox. The link expires in 30 minutes.</p>{% endif %}
+      {% if resend_sent %}<p class="notice ok" role="status">Verification email sent — check your inbox. The link expires in 30 minutes.</p>{% endif %}
+      {% if email_verify_failed %}<p class="error" role="alert">We couldn't send the verification email right now. Please try again in a moment.</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="current_password_email">Current password <span
+        class="muted">(required only to change your email)</span></label>
+      <input id="current_password_email"
+             name="current_password" type="password"
+             autocomplete="current-password">
+      <p class="hint">Changing your email requires your current password. The
+         new address must be verified before it becomes your sign-in ID and
+         password-recovery address.</p>
+    </div>
+    <div class="btnrow">
+      <button type="submit" class="primary">Save changes</button>
+    </div>
+  </form>
+  {% if not email_verified or pending_email %}
+  {# Standalone resend form (sibling after the details form, never nested):
+     hidden because its only entry points are the button above (form attr)
+     and keyboard submit — the CSRF travels with it, nothing leaks. #}
+  <form id="resend-verification-form"
+        method="post" action="{{ url_for('profile_resend_verification') }}"
+        class="verify-resend-form verify-resend-own">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  </form>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Change password</h2>
+  {% if password_saved %}<p class="notice ok" role="status">Password updated.</p>{% endif %}
+  {% if password_error %}<p class="error" role="alert">{{ password_error }}</p>{% endif %}
+  <form method="post" action="{{ url_for('profile') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="password">
+    <div class="field">
+      <label for="current_password">Current password</label>
+      <input id="current_password" name="current_password" type="password"
+             autocomplete="current-password">
+    </div>
+    <div class="field">
+      <label for="new_password">New password</label>
+      <input id="new_password" name="new_password" type="password"
+             autocomplete="new-password" aria-describedby="pw-rule">
+      <p class="hint" id="pw-rule">At least 8 characters, using at least two of:
+         uppercase, lowercase, numbers.</p>
+    </div>
+    <div class="field">
+      <label for="new_password2">Repeat new password</label>
+      <input id="new_password2" name="new_password2" type="password"
+             autocomplete="new-password">
+    </div>
+    <div class="btnrow">
+      <button type="submit" class="primary">Update password</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='profile.js') }}"></script>{% endblock %}

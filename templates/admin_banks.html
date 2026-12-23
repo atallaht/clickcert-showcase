@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Bank releases — ClickCert{% endblock %}
+{% block content %}
+<div class="quality-admin">
+<h1>Bank releases</h1>
+{% include '_admin_tabs.html' %}
+<p class="muted">Active bank: <code>{{ active or 'none' }}</code>. Import a complete
+   validated PASS candidate with the existing importer CLI, then explicitly activate
+   it here. No editing, generation, or automatic publication. Rollback uses the same
+   confirmed activation.</p>
+<section class="card">
+<h2>Releases</h2>
+{% for bank in banks %}
+<div><strong>{{ bank.bank_version }}</strong> <code>{{ bank.bank_hash }}</code> · {{ bank.n_total }} questions
+{% if bank.bank_hash == active %}<strong>Active</strong>{% else %}
+<form method="post" action="{{ url_for('admin_bank_activate') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input type="hidden" name="bank_hash" value="{{ bank.bank_hash }}">
+<input type="hidden" name="expected_active" value="{{ active or '' }}">
+<label><input type="checkbox" name="confirm" value="yes" required> Confirm full-bank activation</label>
+<button type="submit">Activate bank</button></form>{% endif %}</div>
+{% endfor %}
+</section>
+</div>
+{% endblock %}

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// Resolve the theme before stylesheets/body can paint, including cold navigation.
+(function () {
+  var mode;
+  try { mode = localStorage.getItem('cc-theme'); } catch (e) {}
+  if (mode !== 'light' && mode !== 'dark') {
+    mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  document.documentElement.setAttribute('data-theme', mode);
+})();
+</script>
+<style>
+/* Paint the canvas even while the main stylesheet is still downloading. */
+html { background: #fbfbf9; color-scheme: light; }
+html[data-theme="dark"] { background: #15161b; color-scheme: dark; }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>{% block title %}ClickCert — LCSW Law &amp; Ethics Study{% endblock %}</title>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=3">
+<link rel="alternate icon" href="{{ url_for('static', filename='logo-mark.svg') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=30">
+{% if profile_email %}<link rel="stylesheet" href="{{ url_for('static', filename='source-reader.css') }}?v=3">{% endif %}
+<meta name="csrf-token" content="{{ csrf_token() }}">
+
+</head>
+<body class="{% if profile_email %}app-shell{% endif %}{% if staging %} has-staging-banner{% endif %}">
+{% if staging %}
+<link rel="stylesheet" href="{{ url_for('static', filename='staging.css') }}?v=3">
+<div class="staging-banner staging-banner--{{ staging_status }}" role="note">
+  <span class="staging-dot" aria-hidden="true"></span>
+  {{ staging_status_label }} &middot; {{ staging_version }} &middot; DB snapshot {{ staging_snapshot or 'Unknown' }}
+</div>
+{% endif %}
+{% if profile_email %}
+<aside class="sidenav" id="sidenav" aria-label="Main navigation">
+  <div class="sidenav-user" id="sidenav-user-card">
+    <span class="menu-avatar {% if not profile_has_avatar %}menu-avatar-blank{% endif %}">
+      {% if profile_has_avatar %}
+      <img src="{{ url_for('profile_avatar') }}" alt="" class="menu-avatar-img">
+      {% else %}
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.6"/><path d="M5.5 19.5c1.7-3 4-4.6 6.5-4.6s4.8 1.6 6.5 4.6"/></svg>
+      {% endif %}
+    </span>
+    <span class="sn-user-text">
+      <span class="sn-user-name">{{ first_name }} {{ last_name }}</span>
+      <span class="sn-user-email">{{ profile_email }}</span>
+      <span class="sn-access-badge {% if profile_full_access %}sn-access-full{% else %}sn-access-free{% endif %}">{% if profile_full_access %}Full Access{% else %}Free Access{% endif %}</span>
+    </span>
+  </div>
+  <!-- primary nav: Dashboard, Practice, Mock Exam, Exam History, Analytics -->
+  <nav class="sidenav-nav" id="sidenav-nav">
+    <a href="{{ url_for('home') }}" class="sidenav-link {% if active_tab == 'home' %}active{% endif %}"
+       {% if active_tab == 'home' %}aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="sn-ic"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="10" width="7" height="11" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span class="sn-label">Dashboard</span>
+    </a>
+    <a href="{{ url_for('practice_home') }}" class="sidenav-link {% if active_tab == 'practice' %}active{% endif %}"
+       {% if active_tab == 'practice' %}aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" class="sn-ic"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>
+      <span class="sn-label">Practice</span>
+    </a>
+    <a href="{{ url_for('mock_home') }}" class="sidenav-link {% if active_tab == 'mock' %}active{% endif %}"
+       {% if active_tab == 'mock' %}aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="sn-ic"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span class="sn-label">Mock Exam</span>
+    </a>
+    <a href="{{ url_for('history') }}" class="sidenav-link {% if active_tab == 'history' %}active{% endif %}"
+       {% if active_tab == 'history' %}aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="sn-ic"><path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4v4h4"/><path d="M12 8v4l3 2"/></svg>
+      <span class="sn-label">Exam History</span>
+    </a>
+    <a href="{{ url_for('analytics_page') }}" class="sidenav-link {% if active_tab == 'analytics' %}active{% endif %}"
+       {% if active_tab == 'analytics' %}aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" class="sn-ic"><path d="M5 20v-7"/><path d="M12 20V6"/><path d="M19 20v-10"/></svg>
+      <span class="sn-label">Analytics</span>
+    </a>
+  </nav>
+
+  <!-- footer zone (bottom-up): user chip w/ avatar + names, theme toggle,
+       then lower menu items as they were -->
+  <div class="sidenav-foot">
+    <button type="button" id="theme-toggle" class="sidenav-link sidenav-theme" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="sn-ic theme-ic-moon"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="sn-ic theme-ic-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <span class="sn-label">Light mode</span>
+    </button>
+    <div class="sidenav-lower">
+      <a href="{{ url_for('profile') }}" class="sidenav-link" data-tip="Profile">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" class="sn-ic"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.2 4.6-5 8-5s6.2 1.8 8 5"/></svg>
+        <span class="sn-label">Profile</span>
+      </a>
+      <a href="{{ url_for('options') }}" class="sidenav-link" data-tip="Settings">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="sn-ic"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span class="sn-label">Settings</span>
+      </a>
+      {% if is_admin %}
+      <a href="{{ url_for('admin_settings') }}" class="sidenav-link {% if active_tab == 'admin' %}active{% endif %}" data-tip="Admin">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="sn-ic"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span class="sn-label">Admin</span>
+      </a>
+      {% endif %}
+      <button type="button" id="about-btn" class="sidenav-link" data-tip="About">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" class="sn-ic"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v4h1"/></svg>
+        <span class="sn-label">About</span>
+      </button>
+      <form method="post" action="{{ url_for('logout') }}" class="menu-item-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="sidenav-link sn-danger" data-tip="Log Out">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="sn-ic"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+          <span class="sn-label">Log Out</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</aside>
+<nav class="drawer-backdrop" id="drawer-backdrop" hidden aria-hidden="true"></nav>
+<header class="app-header">
+  <button type="button" id="sn-open" class="icon-btn" aria-label="Open menu"
+          aria-controls="sidenav" aria-expanded="false">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+         aria-hidden="true">
+      <line x1="4" y1="6" x2="20" y2="6"/>
+      <line x1="4" y1="12" x2="20" y2="12"/>
+      <line x1="4" y1="18" x2="20" y2="18"/>
+    </svg>
+  </button>
+  <a class="brand logo-lockup" href="{{ url_for('home') }}" aria-label="ClickCert home">
+    <svg class="logo-mark" viewBox="0 0 333 336" aria-hidden="true" focusable="false">
+      <g fill="currentColor" stroke="none" transform="translate(0,336) scale(0.1,-0.1)"><path d="M1567 2610 c-239 -29 -480 -175 -617 -375 -136 -197 -188 -478 -131 -705 29 -117 106 -268 186 -365 36 -44 86 -107 111 -140 48 -63 117 -198 128 -251 4 -17 21 -44 37 -60 l30 -29 307 -3 c169 -2 331 0 361 3 65 8 93 35 110 101 25 99 91 206 211 344 120 138 191 282 220 446 15 82 9 296 -10 357 l-11 38 -82 -87 c-80 -85 -82 -89 -79 -131 5 -63 -16 -177 -50 -265 -31 -82 -105 -194 -192 -289 -56 -63 -134 -188 -161 -260 -21 -58 -25 -59 -270 -59 -249 0 -246 -1 -274 68 -37 92 -95 181 -181 282 -103 120 -141 183 -180 298 -25 76 -31 110 -32 190 -2 129 14 197 72 317 39 81 62 113 118 169 88 87 148 128 242 165 189 74 393 57 572 -48 l66 -39 68 69 c78 79 79 76 -26 139 -163 99 -360 142 -543 120z M1326 558 c-38 -33 -48 -78 -28 -120 29 -57 36 -58 379 -56 l313 3 27 28 c38 38 38 96 0 134 l-27 28 -319 3 -319 3 -26 -23z M1460 248 c1 -45 38 -106 81 -135 38 -25 51 -28 124 -28 72 0 86 3 123 28 41 26 73 75 86 130 l6 27 -210 0 -210 0 0 -22z"/></g>
+      <g class="logo-accent" fill="var(--accent)" stroke="none" transform="translate(0,336) scale(0.1,-0.1)"><path d="M1599 3271 l-29 -29 0 -182 c0 -197 6 -226 55 -248 42 -19 74 -14 106 17 l29 29 0 190 c0 190 0 190 -26 221 -36 43 -93 44 -135 2z M578 2854 c-53 -28 -65 -99 -26 -150 54 -70 235 -243 261 -249 74 -19 130 38 118 120 -3 22 -36 62 -120 148 -147 150 -172 165 -233 131z M2734 2747 c-16 -12 -166 -162 -334 -332 -168 -171 -406 -411 -527 -535 l-222 -225 -118 117 c-69 68 -130 119 -146 123 -77 20 -157 -40 -157 -116 0 -22 6 -52 14 -67 8 -15 95 -107 194 -204 162 -161 183 -178 214 -178 38 0 4 -33 663 645 193 198 402 413 465 478 63 65 121 133 129 152 43 108 -84 212 -175 142z M2390 1863 l-65 -68 68 65 c62 60 72 70 64 70 -1 0 -32 -30 -67 -67z M154 1811 c-59 -36 -65 -112 -12 -156 29 -25 32 -25 220 -25 l190 0 29 29 c49 50 32 138 -32 160 -19 6 -102 11 -198 11 -146 0 -170 -2 -197 -19z M2768 1814 c-57 -31 -66 -107 -19 -155 l29 -29 192 0 192 0 29 29 c48 49 38 125 -21 156 -41 21 -362 21 -402 -1z M2533 1725 c0 -38 2 -53 4 -32 2 20 2 52 0 70 -2 17 -4 1 -4 -38z M2333 1725 c0 -33 2 -45 4 -27 2 18 2 45 0 60 -2 15 -4 0 -4 -33z M810 987 c-29 -15 -249 -238 -267 -270 -21 -37 -15 -67 21 -103 27 -27 42 -34 72 -34 35 0 46 8 139 103 144 147 165 173 165 207 0 44 -19 77 -55 95 -40 18 -43 18 -75 2z M2444 984 c-35 -17 -54 -50 -54 -95 0 -24 18 -50 96 -132 163 -173 168 -177 214 -177 66 0 116 68 94 126 -14 37 -235 265 -271 280 -40 17 -41 17 -79 -2z M1563 883 c59 -2 154 -2 210 0 56 1 8 3 -108 3 -115 0 -161 -2 -102 -3z"/></g>
+    </svg>
+    <span class="logo-word">ClickCert</span>
+  </a>
+  {% if profile_email %}
+  <div class="header-title-group">
+    <h1 class="page-title" id="page-title">{{ page_title }}</h1>
+    <span class="header-sep" aria-hidden="true">·</span>
+    <span class="header-exam">California LCSW · Law &amp; Ethics</span>
+  </div>
+  {% else %}
+  <h1 class="page-title" id="page-title">{{ page_title }}</h1>
+  {% endif %}
+</header>
+<div class="modal-backdrop" id="about-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="about-title">
+    <button type="button" class="modal-close" id="about-close" aria-label="Close">&times;</button>
+    <h2 id="about-title">About ClickCert</h2>
+    <p>ClickCert is an independent online study aid for the
+    <strong>California LCSW Law &amp; Ethics exam</strong>.</p>
+
+    <h3>Study with ClickCert</h3>
+    <ul>
+      <li><strong>Practice:</strong> Answer one question at a time and review
+      its explanation. Choose All topics, Law, Ethics, or a specific section;
+      equally eligible questions appear in random order.</li>
+      <li><strong>Mock Exam:</strong> Take a 75-question, 90-minute exam with
+      the exam outline&rsquo;s section distribution. Unseen-first selection
+      prioritizes questions you have not seen when available. Review your
+      results after submitting.</li>
+      <li><strong>Progress:</strong> Use your dashboard, Analytics, and Exam
+      History to review your recorded performance and plan what to study
+      next.</li>
+    </ul>
+
+    <h3>About the content</h3>
+    <p>Questions draw on California BBS statutes and regulations and the NASW
+    Code of Ethics, organized around the exam outline. Explanations include
+    source citations. Use the question feedback controls to report content
+    that seems incorrect or unclear.</p>
+
+    <p class="muted">ClickCert is not official exam material and is not
+    affiliated with the BBS, Pearson VUE, NASW, or ASWB. It is not legal
+    advice and does not guarantee a passing score.</p>
+
+    <p class="about-links"><a href="{{ url_for('privacy') }}">Privacy Policy</a>
+    &middot; <a href="{{ url_for('terms') }}">Terms of Use</a>
+    &middot; <a href="mailto:support@clickcert.org">Contact</a></p>
+
+    <p class="about-version"><small class="muted">Version {{ modal_version }}</small></p>
+  </div>
+</div>
+{% endif %}
+<div class="sn-shell{% if not profile_email %} sn-anon{% endif %}{% if request.endpoint in ('admin_settings', 'admin_action', 'admin_promotions', 'admin_promo', 'admin_question_feedback', 'admin_question_detail', 'admin_feedback_export', 'admin_bank_releases', 'admin_bank_activate') %} quality-wide{% endif %}" id="sn-shell">
+<main id="main">
+{% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <p>Local study aid for the California LCSW Law &amp; Ethics exam. Not affiliated with the BBS, Pearson VUE, NASW, or ASWB. Not legal advice.
+     <a href="{{ url_for('terms') }}">Terms</a> · <a href="{{ url_for('privacy') }}">Privacy</a></p>
+</footer>
+</div>
+{% if profile_email %}
+{% include '_source_reader.html' %}
+<script src="{{ url_for('static', filename='menu.js') }}"></script>
+<script defer src="{{ url_for('static', filename='source-reader.js') }}?v=3"></script>
+{% endif %}
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

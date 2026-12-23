@@ -1,0 +1,20 @@
+{# Owner-approved free sample completion card (v1.7.8 completion cap).
+   Shared by the dashboard and the capped practice page: the reusable
+   "Free sample complete" card with the Settings Subscription deeplink.
+   Expects `cap` (sample_progress / completed_sample dict) in context; the
+   including template owns the free-tier.css link. Serves no question
+   content and never contains a practice action. #}
+<section class="cap-card" aria-labelledby="cap-title">
+  <div class="cap-top">
+    <span class="cap-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Free sample complete</span>
+    <span>{{ cap.answered }} of {{ cap.target }} questions answered</span>
+  </div>
+  <progress id="cap-sample-progress" value="{{ cap.answered }}" max="{{ cap.target }}" aria-label="Free sample answered">{{ cap.answered }} / {{ cap.target }}</progress>
+  <h2 id="cap-title">You've completed your free sample</h2>
+  <p class="cap-copy">You've answered all 30 sample questions. Free practice is now complete. Upgrade to continue practicing with the full question bank.</p>
+  <div class="cap-bottom">
+    <p>Full access includes the complete question bank, Analytics and timed mock exams.</p>
+    <a class="cap-cta" href="{{ url_for('options') }}#subscription">Upgrade to full access <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
+  </div>
+  <p class="cap-saved">Your answers, section overview and study history stay saved.</p>
+</section>

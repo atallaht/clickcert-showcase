@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ feature }} — ClickCert{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='free-tier.css') }}?v=5">
+<section class="upgrade-preview" inert aria-hidden="true">
+  <h1>{{ feature }}</h1>
+  <p>Paid preview · Illustrative layout, not your study data</p>
+  <div class="upgrade-preview-grid">
+    {% for label in ['Your progress', 'Section insights', 'Study focus', 'Practice under exam conditions'] %}
+    <div class="card"><h2>{{ label }}</h2><div class="upgrade-skeleton"></div><div class="upgrade-skeleton"></div></div>
+    {% endfor %}
+  </div>
+</section>
+<div class="upgrade-actions"><p>{{ feature }} is included with full access. Your saved study history is preserved.</p><button type="button" id="upgrade-open">Explore full access</button> <a href="{{ return_url }}">Go Back</a></div>
+<dialog id="upgrade-dialog" aria-modal="true" aria-labelledby="upgrade-title" aria-describedby="upgrade-value upgrade-preserved">
+  <h2 id="upgrade-title">Go further with full access</h2>
+  <p id="upgrade-value">Mock Exam and Analytics are part of full access</p>
+  <p>Full access adds three things to your plan:</p>
+  <ul class="upgrade-benefits">
+    <li class="upgrade-benefit">The complete question bank, not just the fixed sample.</li>
+    <li class="upgrade-benefit">Analytics by topic; see exactly where you're dropping points, and whether it's improving.</li>
+    <li class="upgrade-benefit">Timed mock exams; rehearse under real time pressure to practice pacing.</li>
+  </ul>
+  <p id="upgrade-preserved">Nothing comes off your plan. Your dashboard, your sample questions, your answers, and your exam history stay exactly as they are.</p>
+  <div class="upgrade-dialog-actions">
+    <a class="btn" href="{{ url_for('options') }}#subscription">Upgrade Now</a>
+    <button type="button" id="upgrade-back" data-return-url="{{ return_url }}" class="free-secondary-button" hidden>Go Back</button>
+    <a id="upgrade-back-fallback" href="{{ return_url }}" class="free-secondary-button" autofocus>Go Back</a>
+  </div>
+</dialog>
+<script src="{{ url_for('static', filename='free-tier.js') }}?v=3" defer></script>
+{% endblock %}

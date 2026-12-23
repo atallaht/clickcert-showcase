@@ -1,0 +1,10 @@
+{# Practice answer response: a state payload (not a banner). The JS decorates
+   the option rows per the owner spec: chosen+correct -> green w/ checkmark;
+   chosen+wrong -> red w/ X; correct option -> green outline. Rationale stays
+   server-rendered below the payload. #}
+{% if correct %}
+{"correct": true, "sel": "{{ q['correct'] }}"}
+{% else %}
+{"correct": false, "sel": "{{ selected }}", "key": "{{ q['correct'] }}"}
+{% endif %}
+{% include '_rationale.html' %}

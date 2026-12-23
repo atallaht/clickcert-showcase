@@ -1,0 +1,6 @@
+<nav class="admin-tabs" aria-label="Admin">
+{% set endpoint = request.endpoint or '' %}
+{% for target,label,selected in [('admin_settings','Users',endpoint in ['admin_settings','admin_action']),('admin_question_feedback','Question feedback',endpoint.startswith('admin_question') or endpoint.startswith('admin_feedback')),('admin_bank_releases','Bank releases',endpoint in ['admin_bank_releases','admin_bank_activate']),('admin_promotions','Promotions',endpoint in ['admin_promotions','admin_promo'])] %}
+<a href="{{ url_for(target) }}"{% if selected %} aria-current="page"{% endif %}>{{ label }}</a>
+{% endfor %}
+</nav>

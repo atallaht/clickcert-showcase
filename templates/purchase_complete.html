@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Payment status — ClickCert{% endblock %}
+{% block content %}
+<h1>{% if paid %}Thank you — payment confirmed{% elif pending %}Confirming your payment{% elif payment_state == 'failed' %}Payment failed{% elif payment_state == 'refunded' %}Payment refunded{% else %}Payment status{% endif %}</h1>
+
+{% if paid %}
+<div class="notice ok" role="status">Payment confirmed. Your current Subscription status is {% if subscription_active %}Active{% else %}Inactive{% endif %}.</div>
+{% if amount_cents is not none %}
+<p class="muted">Amount paid: ${{ '%.2f'|format(amount_cents / 100) }} {{ currency|upper }}.</p>
+{% endif %}
+<p><a class="primary btn" href="{{ url_for('home') }}">Go to the dashboard</a></p>
+{% elif pending %}
+<div class="notice" role="status">We are confirming your payment. Some payment methods take longer to confirm.</div>
+<p class="muted">You can close this tab without interrupting confirmation. Check again to see the latest payment status.</p>
+<p><a href="{{ url_for('purchase_complete', session_id=session_id) }}">Check again</a> &middot; <a href="{{ url_for('home') }}">Go to the dashboard</a></p>
+{% elif payment_state == 'failed' %}
+<div class="notice bad" role="status">This payment did not complete.</div>
+<p><a href="{{ url_for('purchase') }}">Back to purchase</a> &middot; <a href="{{ url_for('home') }}">Go to the dashboard</a></p>
+{% elif payment_state == 'refunded' %}
+<div class="notice" role="status">A refund has been recorded for this payment.</div>
+<p class="muted">Contact support if you have questions about your account status.</p>
+<p><a href="{{ url_for('home') }}">Go to the dashboard</a></p>
+{% else %}
+<div class="notice" role="status">We could not find a completed payment for this session.</div>
+<p class="muted">If you completed a payment, check again later or contact support before making another payment.</p>
+<p><a href="{{ url_for('purchase') }}">Back to purchase</a> &middot; <a href="{{ url_for('home') }}">Go to the dashboard</a></p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,56 @@
+/* Pre-exam briefing only; reuse ClickCert theme and shared app chrome. */
+.mock-start { padding: 14px 0 6px; }
+.mock-start-heading { max-width: 680px; margin-bottom: 30px; }
+.mock-start-heading h1 { margin: 0 0 12px; font-size: clamp(2rem, 3vw, 2.65rem); font-weight: 400; line-height: 1.15; letter-spacing: -.025em; }
+.mock-start-intro { margin: 0; color: var(--ink-2); font-size: .95rem; line-height: 1.7; }
+.mock-start-layout { display: grid; grid-template-columns: minmax(0,1fr) 320px; gap: 36px; align-items: start; }
+.mock-start h2 { font: 600 1rem/1.4 "Inter",system-ui,sans-serif; margin: 0 0 18px; }
+.mock-start h3 { font: 600 .875rem/1.5 "Inter",system-ui,sans-serif; margin: 0 0 4px; }
+.mock-goals ol { list-style: none; margin: 0; padding: 0; counter-reset: goals; display: grid; gap: 18px; }
+.mock-goals li { counter-increment: goals; display: flex; gap: 14px; }
+.mock-goals li::before { content: counter(goals,decimal-leading-zero); color: var(--accent); font-size: .75rem; font-weight: 600; flex: 0 0 22px; padding-top: 3px; font-variant-numeric: tabular-nums; }
+.mock-goals p { margin: 0; font-size: .825rem; line-height: 1.7; color: var(--ink-2); }
+.mock-expect { margin-top: 28px; border-top: 1px solid var(--hairline); padding-top: 22px; }
+.mock-expect dl { margin: 0; }
+.mock-expect dl > div { margin-bottom: 16px; }
+.mock-expect dt { font-size: .825rem; font-weight: 600; }
+.mock-expect dd { margin: 3px 0 0; color: var(--ink-2); font-size: .8rem; line-height: 1.65; }
+.mock-start-detail { border-top: 1px solid var(--hairline); padding: 16px 0; font-size: .8rem; }
+.mock-start-detail:last-child { border-bottom: 1px solid var(--hairline); }
+.mock-start-detail summary { cursor: pointer; font-size: .825rem; font-weight: 600; color: var(--ink); padding: 4px 0; min-height: 32px; }
+.mock-start-detail[open] summary { margin-bottom: 12px; }
+.mock-start-detail p { color: var(--ink-2); line-height: 1.7; }
+.mock-start-detail h3 { margin-top: 18px; }
+.mock-topic-list { list-style: none; padding: 0; margin: 0; }
+.mock-topic-list li { display: flex; gap: 14px; justify-content: space-between; border-bottom: 1px solid var(--hairline); padding: 9px 0; color: var(--ink-2); }
+.mock-topic-list li span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: .75rem; }
+.mock-detail-source { font-size: .7rem; }
+.mock-start-ready { background: var(--card); border: 1px solid var(--hairline); border-radius: 24px; padding: 24px; box-shadow: var(--shadow-1); }
+.mock-start-ready h2 { margin-bottom: 14px; }
+.mock-session-size { display: flex; gap: 10px; align-items: center; font-size: .825rem; margin: 0 0 16px; }
+.mock-session-size span { color: var(--muted); }
+.mock-start-ready > p:not(.mock-session-size) { font-size: .825rem; color: var(--ink-2); margin: 0 0 18px; line-height: 1.65; }
+.mock-start-critical { border-top: 1px solid var(--hairline); padding-top: 16px; }
+.mock-start-critical p { font-size: .775rem; color: var(--ink-2); margin: 0 0 16px; line-height: 1.65; }
+.mock-start-critical strong { color: var(--ink); }
+.mock-start-ready form { margin-top: 20px; }
+.mock-start-ready .primary { width: 100%; display: flex; justify-content: center; align-items: center; gap: 12px; min-height: 48px; font-size: .85rem; white-space: nowrap; }
+.mock-practice-alternative { margin-top: 22px; border-top: 1px solid var(--hairline); padding-top: 16px; font-size: .775rem; }
+.mock-practice-alternative p { margin: 0 0 6px; color: var(--muted); }
+.mock-practice-alternative a { font-weight: 600; text-decoration: none; }
+.mock-unavailable { background: var(--card); border: 1px solid var(--hairline); border-radius: 20px; padding: 24px; max-width: 700px; }
+.mock-unavailable p, .mock-unavailable details { color: var(--ink-2); font-size: .875rem; }
+.mock-unavailable summary { cursor: pointer; }
+.mock-text-link { display: inline-block; margin-top: 16px; }
+@media(max-width:760px) {
+ .mock-start { padding-top: 6px; }
+ .mock-start-layout { grid-template-columns: 1fr; gap: 28px; }
+ .mock-start-ready { grid-row: 1; }
+ .mock-start-heading { margin-bottom: 22px; }
+ .mock-start-ready { padding: 22px; }
+ .mock-start-heading h1 { font-size: 2rem; }
+ .mock-start-intro { font-size: .875rem; }
+ .mock-start-detail summary { min-height: 44px; }
+ .mock-topic-list li { gap: 10px; }
+}
+@media(prefers-reduced-motion:reduce) { .mock-start * { transition: none !important; } }

@@ -1,0 +1,4 @@
+<div class="quality-controls" id="quality-controls" {% if not answered %}hidden{% endif %} data-saved-vote="{{ saved.vote }}">
+<button type="submit" form="quality-form" name="vote" value="{{ 'remove' if saved.vote == 'up' else 'up' }}" id="quality-up" class="secondary quality-icon" aria-label="Helpful" title="Helpful" aria-pressed="{{ 'true' if saved.vote == 'up' else 'false' }}">{% include '_thumb_up.svg' %}</button>
+<button type="submit" form="quality-form" name="vote" value="open" id="quality-down" class="secondary quality-icon" aria-label="Unhelpful" title="Unhelpful" aria-expanded="{{ 'true' if expand_feedback else 'false' }}" aria-controls="quality-panel" aria-pressed="{{ 'true' if saved.vote == 'down' else 'false' }}">{% include '_thumb_down.svg' %}</button>
+</div>
